@@ -23,6 +23,13 @@
 
 html { scroll-behavior: smooth; }
 
+a, button {
+  outline: none;
+}
+a:focus-visible, button:focus-visible {
+  box-shadow: 0 0 0 2px rgba(94, 234, 212, 0.45);
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--color-ink);

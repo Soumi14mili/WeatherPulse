@@ -186,25 +186,27 @@ function ActivityCard({ icon: Icon, title, subtitle, scoreNum }) {
 }
 
 function buildUVData(peakUV, hourly = []) {
-  // Prefer actual daytime hours from Open-Meteo if present
-  const dayHours = hourly.filter((h) => {
+  // Always plot chronologically from 06:00 -> 19:00 so the curve forms a clean daytime bell
+  const byHour = {};
+  hourly.slice(0, 30).forEach((h) => {
     const hr = new Date(h.time).getHours();
-    return hr >= 6 && hr <= 19;
-  }).slice(0, 14);
+    if (hr >= 6 && hr <= 19 && byHour[hr] === undefined) {
+      byHour[hr] = Number((h.uv ?? 0).toFixed(1));
+    }
+  });
 
-  if (dayHours.length >= 6) {
-    return dayHours.map((h) => ({
-      hour: new Date(h.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
-      uv: Number((h.uv ?? 0).toFixed(1)),
-    }));
-  }
+  const peak = Math.max(peakUV || 6, 2);
+  const hours = Array.from({ length: 14 }, (_, i) => i + 6);
+  const hasRealDaytime = hours.some((hr) => (byHour[hr] ?? 0) > 0);
 
-  const labels = ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
-  const peak = Math.max(peakUV || 6, 3);
-  return labels.map((hour, i) => {
+  return hours.map((hr, i) => {
+    const label = `${String(hr).padStart(2, '0')}:00`;
+    if (hasRealDaytime && byHour[hr] !== undefined) {
+      return { hour: label, uv: byHour[hr] };
+    }
     const t = (i - 7) / 4.2;
-    const val = i === 13 ? 0 : Math.max(0, Number((peak * Math.exp(-t * t)).toFixed(1)));
-    return { hour, uv: val };
+    const val = hr === 19 || hr === 6 ? 0 : Math.max(0, Number((peak * Math.exp(-t * t)).toFixed(1)));
+    return { hour: label, uv: val };
   });
 }
 

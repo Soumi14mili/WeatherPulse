@@ -188,11 +188,11 @@ function AQIGauge({ aqi }) {
 }
 
 const POLLUTANT_META = {
-  'PM2.5': { title: 'PM2.5', full: 'Fine particles', color: C.pulse },
-  'PM10':  { title: 'PM10', full: 'Coarse particles', color: C.sky },
-  'O₃':    { title: 'O₃', full: 'Ozone', color: C.ember },
-  'NO₂':   { title: 'NO₂', full: 'Nitrogen dioxide', color: C.violet },
-  'SO₂':   { title: 'SO₂', full: 'Sulfur dioxide', color: C.pulse },
+  'PM2.5': { title: <>PM<sub style={{ fontSize: '0.68em', verticalAlign: 'baseline' }}>2.5</sub></>, full: 'Fine particles', color: C.pulse },
+  'PM10':  { title: <>PM<sub style={{ fontSize: '0.68em', verticalAlign: 'baseline' }}>10</sub></>, full: 'Coarse particles', color: C.sky },
+  'O₃':    { title: <>O<sub style={{ fontSize: '0.68em', verticalAlign: 'baseline' }}>3</sub></>, full: 'Ozone', color: C.ember },
+  'NO₂':   { title: <>NO<sub style={{ fontSize: '0.68em', verticalAlign: 'baseline' }}>2</sub></>, full: 'Nitrogen dioxide', color: C.violet },
+  'SO₂':   { title: <>SO<sub style={{ fontSize: '0.68em', verticalAlign: 'baseline' }}>2</sub></>, full: 'Sulfur dioxide', color: C.pulse },
   'CO':    { title: 'CO', full: 'Carbon monoxide', color: C.coral },
 };
 const POLLUTANT_ORDER = ['PM2.5', 'PM10', 'O₃', 'NO₂', 'SO₂', 'CO'];
