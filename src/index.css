@@ -1,448 +1,464 @@
 @import "tailwindcss";
 
-/* ========================================
-   WeatherPulse Design System
-   Tailwind CSS v4 with @theme tokens
-   ======================================== */
+/* ─── Design Tokens ───────────────────────────────────────────────────────── */
+:root {
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-sans:    'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
 
-@theme {
-  --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
-
-  /* Spacing */
-  --spacing-18: 4.5rem;
-  --spacing-88: 22rem;
-  --spacing-128: 32rem;
-
-  /* Custom Colors */
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
-
-  --color-accent-400: #a78bfa;
-  --color-accent-500: #8b5cf6;
-  --color-accent-600: #7c3aed;
-
-  --color-warm-400: #fb923c;
-  --color-warm-500: #f97316;
-
-  --color-aqi-good: #22c55e;
-  --color-aqi-moderate: #eab308;
-  --color-aqi-unhealthy-sg: #f97316;
-  --color-aqi-unhealthy: #ef4444;
-  --color-aqi-very-unhealthy: #a855f7;
-  --color-aqi-hazardous: #7f1d1d;
-
-  --color-surface-light: #f8fafc;
-  --color-surface-dark: #0f172a;
-
-  /* Custom Animations */
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-shimmer: shimmer 2s linear infinite;
-  --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
-  --animate-spin-slow: spin 8s linear infinite;
-  --animate-bounce-gentle: bounce-gentle 2s ease-in-out infinite;
-  --animate-fade-in: fade-in 0.5s ease-out;
-  --animate-slide-up: slide-up 0.5s ease-out;
-  --animate-gradient: gradient-shift 8s ease infinite;
+  --color-ink:    #060a13;
+  --color-ink-2:  #0b1220;
+  --color-frost:  #e6edf7;
+  --color-mist:   #94a3b8;
+  --color-line:   rgb(148 163 184 / 0.12);
+  --color-pulse:  #5eead4;
+  --color-sky:    #7cc4ff;
+  --color-ember:  #fbbf24;
+  --color-coral:  #fb7185;
+  --color-violet: #a78bfa;
 }
 
-/* ========================================
-   Keyframe Animations
-   ======================================== */
+/* ─── Base ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
-}
-
-@keyframes bounce-gentle {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes rotate-compass {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* ========================================
-   Base Styles
-   ======================================== */
-
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
-  font-family: var(--font-family-sans);
-  background: var(--color-surface-light);
-  color: #1e293b;
+  font-family: var(--font-sans);
+  background-color: var(--color-ink);
+  color: var(--color-frost);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.dark body,
-body.dark {
-  background: var(--color-surface-dark);
-  color: #e2e8f0;
-}
-
-/* ========================================
-   Glassmorphism Utilities
-   ======================================== */
-
-.glass {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-.dark .glass {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.15);
-}
-
-.glass-card {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 1rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
-}
-
-.dark .glass-card {
-  background: rgba(30, 41, 59, 0.4);
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-}
-
-.glass-card:hover {
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-  transform: translateY(-2px);
-}
-
-.dark .glass-card:hover {
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-}
-
-.glass-nav {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.dark .glass-nav {
-  background: rgba(15, 23, 42, 0.8);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-}
-
-/* ========================================
-   Gradient Backgrounds
-   ======================================== */
-
-.bg-gradient-day {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.bg-gradient-night {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-}
-
-.bg-gradient-weather {
-  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #7c3aed 100%);
-  background-size: 200% 200%;
-  animation: gradient-shift 8s ease infinite;
-}
-
-.bg-gradient-warm {
-  background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
-}
-
-.bg-gradient-cool {
-  background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
-}
-
-.bg-gradient-aurora {
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 25%, #312e81 50%, #4c1d95 75%, #1e1b4b 100%);
-  background-size: 400% 400%;
-  animation: gradient-shift 15s ease infinite;
-}
-
-.bg-main-gradient {
-  background: linear-gradient(180deg, #dbeafe 0%, #ede9fe 50%, #fce7f3 100%);
-  transition: background 2s ease;
-}
-
-.dark .bg-main-gradient {
-  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-  transition: background 2s ease;
-}
-
-/* ========================================
-   Weather-Specific Dynamic Backgrounds
-   ======================================== */
-
-/* Clear day — bright sky blue to lavender peach */
-.bg-weather-clear-day {
-  background: linear-gradient(180deg, #93c5fd 0%, #c4b5fd 50%, #fbcfe8 100%);
-  transition: background 2s ease;
-}
-.dark .bg-weather-clear-day {
-  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-}
-
-/* Clear night — deep indigo to midnight */
-.bg-weather-clear-night {
-  background: linear-gradient(180deg, #020617 0%, #0f172a 40%, #1e1b4b 100%);
-  transition: background 2s ease;
-}
-.dark .bg-weather-clear-night {
-  background: linear-gradient(180deg, #020617 0%, #0f172a 40%, #1e1b4b 100%);
-}
-
-/* Rain — dark slate blue */
-.bg-weather-rain {
-  background: linear-gradient(180deg, #1e3a5f 0%, #1e40af 50%, #374151 100%);
-  transition: background 2s ease;
-}
-.dark .bg-weather-rain {
-  background: linear-gradient(180deg, #0c1a2e 0%, #1e3a5f 50%, #111827 100%);
-}
-
-/* Thunderstorm — deep purple-grey */
-.bg-weather-storm {
-  background: linear-gradient(180deg, #1f2937 0%, #312e81 40%, #1f2937 100%);
-  transition: background 2s ease;
-}
-.dark .bg-weather-storm {
-  background: linear-gradient(180deg, #0a0a14 0%, #1e1b4b 40%, #0f0f1a 100%);
-}
-
-/* Snow — soft ice blue to white-lavender */
-.bg-weather-snow {
-  background: linear-gradient(180deg, #bfdbfe 0%, #e0e7ff 50%, #f0f9ff 100%);
-  transition: background 2s ease;
-}
-.dark .bg-weather-snow {
-  background: linear-gradient(180deg, #1e3a5f 0%, #1e1b4b 50%, #0f172a 100%);
-}
-
-/* Fog — grey-lavender haze */
-.bg-weather-fog {
-  background: linear-gradient(180deg, #cbd5e1 0%, #c4b5fd 40%, #d1d5db 100%);
-  transition: background 2s ease;
-}
-.dark .bg-weather-fog {
-  background: linear-gradient(180deg, #1e293b 0%, #2d2d44 50%, #1e293b 100%);
-}
-
-/* Overcast clouds */
-.bg-weather-clouds {
-  background: linear-gradient(180deg, #94a3b8 0%, #6366f1 40%, #94a3b8 100%);
-  transition: background 2s ease;
-}
-.dark .bg-weather-clouds {
-  background: linear-gradient(180deg, #1e293b 0%, #312e81 50%, #1e293b 100%);
-}
-
-/* ========================================
-   Text Gradients
-   ======================================== */
+/* ─── Typography helpers ──────────────────────────────────────────────────── */
+.font-display { font-family: var(--font-display); }
+.font-mono    { font-family: var(--font-mono); }
 
 .text-gradient {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+  background: linear-gradient(100deg, #e6edf7 0%, #5eead4 45%, #7cc4ff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-.text-gradient-warm {
-  background: linear-gradient(135deg, #f97316, #ef4444);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.text-mist   { color: var(--color-mist); }
+.text-frost  { color: var(--color-frost); }
+.text-pulse  { color: var(--color-pulse); }
+.text-sky    { color: var(--color-sky); }
+.text-ember  { color: var(--color-ember); }
+.text-coral  { color: var(--color-coral); }
+.text-violet { color: var(--color-violet); }
+
+/* eyebrow / mono tag */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;      /* 11px */
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-pulse);
 }
 
-/* ========================================
-   Scrollbar Styling
-   ======================================== */
+/* ─── Grain texture overlay ───────────────────────────────────────────────── */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background-image: radial-gradient(rgb(255 255 255 / 0.028) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
 
-::-webkit-scrollbar {
-  width: 6px;
+/* ─── Glass card ──────────────────────────────────────────────────────────── */
+.glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015));
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* ─── Ambient background glow ────────────────────────────────────────────── */
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 15%, rgb(94 234 212 / 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 80% 80%, rgb(124 196 255 / 0.04) 0%, transparent 60%);
+}
+
+/* ─── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 2px; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ─── Keyframe Animations ─────────────────────────────────────────────────── */
+
+/* Rain streaks — used on overview hero */
+@keyframes rain-fall {
+  from { transform: translateY(-10vh) translateX(0); opacity: 0; }
+  10%  { opacity: 0.5; }
+  90%  { opacity: 0.3; }
+  to   { transform: translateY(110vh) translateX(-6vw); opacity: 0; }
+}
+
+.anim-rain-streak {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgb(124 196 255 / 0.5), transparent);
+  border-radius: 1px;
+  animation: rain-fall linear infinite;
+  pointer-events: none;
+}
+
+/* Live ping ring */
+@keyframes ping-ring {
+  0%   { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.anim-ping-ring {
+  animation: ping-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* City marquee ticker */
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.anim-marquee {
+  animation: marquee-scroll 40s linear infinite;
+  display: flex;
+  width: max-content;
+}
+
+/* Background drift */
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%       { transform: translate(4%, -3%) scale(1.08); }
+}
+.anim-drift {
+  animation: drift 18s ease-in-out infinite;
+}
+
+/* Count-up fade in */
+@keyframes count-up-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.anim-count-in {
+  animation: count-up-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Soft pulse glow on active ring */
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 6px var(--color-pulse)); }
+  50%       { filter: drop-shadow(0 0 16px var(--color-pulse)); }
+}
+.anim-glow-pulse { animation: glow-pulse 2.5s ease-in-out infinite; }
+
+/* ─── Shared section utilities ────────────────────────────────────────────── */
+.section-gap     { margin-top: 6rem; }
+.page-container  { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* ─── Active nav pill ─────────────────────────────────────────────────────── */
+.nav-pill-active {
+  background-color: var(--color-pulse);
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: 0 0 16px rgb(94 234 212 / 0.35);
+}
+
+/* ─── Progress bar fill colours ──────────────────────────────────────────── */
+.bar-pulse  { background: var(--color-pulse); }
+.bar-sky    { background: var(--color-sky); }
+.bar-ember  { background: var(--color-ember); }
+.bar-coral  { background: var(--color-coral); }
+.bar-violet { background: var(--color-violet); }
+.bar-frost  { background: var(--color-frost); }
+
+/* ─── Pill segment meter (health activities) ──────────────────────────────── */
+.pill-meter {
+  display: flex;
+  gap: 3px;
+}
+.pill-meter-seg {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+.pill-meter-seg.filled { background: var(--color-pulse); }
+
+/* ─── Heatmap cell ────────────────────────────────────────────────────────── */
+.heat-cell {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ─── Temperature range bar (forecast 10-day) ─────────────────────────────── */
+.temp-range-track {
+  position: relative;
   height: 6px;
+  border-radius: 3px;
+  background: rgb(148 163 184 / 0.1);
+  overflow: hidden;
+}
+.temp-range-fill {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--color-sky), var(--color-pulse), var(--color-ember));
 }
 
-::-webkit-scrollbar-track {
+/* ─── SVG arc helpers ─────────────────────────────────────────────────────── */
+.arc-track { fill: none; stroke: rgb(148 163 184 / 0.08); stroke-linecap: round; }
+.arc-fill  { fill: none; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+
+/* ─── Smooth page transitions ────────────────────────────────────────────── */
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: page-fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* ─── Responsive hero headline ───────────────────────────────────────────── */
+.hero-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--color-frost);
+}
+
+.hero-headline-sm {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--color-frost);
+}
+
+/* ─── Metric number ──────────────────────────────────────────────────────── */
+.metric-num {
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  line-height: 1;
+  color: var(--color-frost);
+}
+
+/* ─── Sparkline container ────────────────────────────────────────────────── */
+.sparkline-wrap { width: 100%; height: 56px; }
+
+/* ─── Weather card ────────────────────────────────────────────────────────── */
+.weather-hero-card {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* ─── Segmented control ──────────────────────────────────────────────────── */
+.seg-control {
+  display: inline-flex;
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid var(--color-line);
+  border-radius: 9999px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg-btn {
+  padding: 0.3rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-mist);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
   background: transparent;
 }
-
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
-  border-radius: 3px;
+.seg-btn.active {
+  background: var(--color-frost);
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.6);
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
+.btn-primary {
+  background: var(--color-pulse);
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 20px rgb(94 234 212 / 0.3);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.btn-primary:hover {
+  box-shadow: 0 0 32px rgb(94 234 212 / 0.5);
+  transform: translateY(-1px);
+}
+.btn-glass {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--color-frost);
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.btn-glass:hover {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(148 163 184 / 0.25);
 }
 
-/* ========================================
-   Skeleton Loading
-   ======================================== */
-
-.skeleton {
-  background: linear-gradient(90deg, 
-    rgba(226, 232, 240, 0.6) 25%, 
-    rgba(241, 245, 249, 0.8) 50%, 
-    rgba(226, 232, 240, 0.6) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 2s linear infinite;
-  border-radius: 0.5rem;
-}
-
-.dark .skeleton {
-  background: linear-gradient(90deg, 
-    rgba(51, 65, 85, 0.6) 25%, 
-    rgba(71, 85, 105, 0.8) 50%, 
-    rgba(51, 65, 85, 0.6) 75%
-  );
-  background-size: 200% 100%;
-}
-
-/* ========================================
-   AQI Color Scale
-   ======================================== */
-
-.aqi-good { color: #22c55e; }
-.aqi-moderate { color: #eab308; }
-.aqi-unhealthy-sg { color: #f97316; }
-.aqi-unhealthy { color: #ef4444; }
-.aqi-very-unhealthy { color: #a855f7; }
-.aqi-hazardous { color: #7f1d1d; }
-
-.aqi-bg-good { background-color: #22c55e; }
-.aqi-bg-moderate { background-color: #eab308; }
-.aqi-bg-unhealthy-sg { background-color: #f97316; }
-.aqi-bg-unhealthy { background-color: #ef4444; }
-.aqi-bg-very-unhealthy { background-color: #a855f7; }
-.aqi-bg-hazardous { background-color: #7f1d1d; }
-
-/* ========================================
-   Horizontal Scroll Container
-   ======================================== */
-
-.scroll-container {
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-}
-
-.scroll-container > * {
-  scroll-snap-align: start;
-}
-
-/* ========================================
-   Map Styles
-   ======================================== */
-
-.leaflet-container {
-  border-radius: 1rem;
-  z-index: 1;
-}
-
-.pulse-marker {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #3b82f6;
-  border: 3px solid white;
-  box-shadow: 0 0 0 rgba(59, 130, 246, 0.4);
-  animation: pulse-glow 2s infinite;
-}
-
-/* ========================================
-   Responsive Utilities
-   ======================================== */
-
-.widget-grid {
+/* ─── Responsive Editorial Grid Utilities ────────────────────────────────── */
+.wp-grid-hero {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.wp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.wp-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.25rem;
 }
+.wp-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.wp-grid-forecast {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.wp-grid-air-top {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.55fr);
+  gap: 1.25rem;
+}
+.wp-grid-asym {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.wp-grid-pollutants {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.wp-grid-health-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2rem;
+  align-items: center;
+}
 
-@media (max-width: 640px) {
-  .widget-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 1024px) {
+  .wp-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wp-grid-forecast,
+  .wp-grid-air-top,
+  .wp-grid-asym {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ========================================
-   Toast Custom Styles
-   ======================================== */
+@media (max-width: 768px) {
+  .wp-grid-hero,
+  .wp-grid-2,
+  .wp-grid-3,
+  .wp-grid-pollutants,
+  .wp-grid-health-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
-.toast-custom {
-  backdrop-filter: blur(20px);
-  background: rgba(255, 255, 255, 0.9) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+@media (max-width: 560px) {
+  .wp-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rain-streak,
+  .anim-ping-ring,
+  .anim-marquee,
+  .anim-drift,
+  .anim-glow-pulse {
+    animation: none !important;
+  }
+}
+
+/* ─── Navbar responsive hamburger helper ─────────────────────────────────── */
+.wp-mobile-only {
+  display: inline-flex;
+}
+@media (min-width: 768px) {
+  .wp-mobile-only {
+    display: none;
+  }
+}
+
+/* ─── Leaflet Dark Editorial Popup & Attribution Overrides ───────────────── */
+.leaflet-container {
+  background: #060a13 !important;
+  font-family: var(--font-sans) !important;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: rgba(11, 18, 32, 0.94) !important;
+  color: #e6edf7 !important;
+  border: 1px solid rgb(148 163 184 / 0.18) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6) !important;
+}
+.leaflet-popup-content-wrapper {
   border-radius: 1rem !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
 }
-
-.dark .toast-custom {
-  background: rgba(30, 41, 59, 0.9) !important;
-  border: 1px solid rgba(148, 163, 184, 0.15) !important;
-  color: #e2e8f0 !important;
+.leaflet-popup-close-button {
+  color: #94a3b8 !important;
+  top: 8px !important;
+  right: 10px !important;
 }
-
-/* ========================================
-   Page Transition
-   ======================================== */
-
-.page-enter {
-  opacity: 0;
-  transform: translateY(10px);
+.leaflet-popup-close-button:hover {
+  color: #e6edf7 !important;
 }
-
-.page-enter-active {
-  opacity: 1;
-  transform: translateY(0);
-  transition: all 0.3s ease;
+.leaflet-control-attribution {
+  background: rgba(6, 10, 19, 0.72) !important;
+  color: #94a3b8 !important;
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a {
+  color: #5eead4 !important;
 }

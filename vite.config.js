@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'WeatherPulse',
         short_name: 'WeatherPulse',
         description: 'Smart Weather & Health Dashboard',
-        theme_color: '#ffffff',
+        theme_color: '#060a13',
         icons: []
       }
     })

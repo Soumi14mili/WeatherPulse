@@ -16,13 +16,18 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <WeatherProvider>
             <App />
             <Toaster
-              position="bottom-right"
+              position="bottom-center"
               toastOptions={{
                 duration: 3000,
-                className: 'toast-custom',
                 style: {
-                  padding: '16px',
-                  fontSize: '14px',
+                  background: 'rgba(11, 18, 32, 0.94)',
+                  color: '#e6edf7',
+                  border: '1px solid rgba(148, 163, 184, 0.18)',
+                  backdropFilter: 'blur(16px)',
+                  borderRadius: '9999px',
+                  padding: '10px 16px',
+                  fontSize: '13px',
+                  fontFamily: 'Manrope, sans-serif',
                 },
               }}
             />

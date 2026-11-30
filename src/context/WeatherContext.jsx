@@ -7,24 +7,62 @@ const WeatherContext = createContext();
 
 export const useWeatherContext = () => useContext(WeatherContext);
 
+const DEFAULT_LOCATION = {
+  lat: 37.7749,
+  lng: -122.4194,
+  lon: -122.4194,
+  name: 'San Francisco',
+  admin1: 'California',
+  country: 'US',
+};
+
+function getInitialLocation() {
+  try {
+    const saved = localStorage.getItem('wp_selected_location');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed?.lat && (parsed?.lng || parsed?.lon)) return parsed;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return DEFAULT_LOCATION;
+}
+
+// Find the closest hourly index to current time
+function getCurrentHourIndex(hourlyTimes = []) {
+  if (!hourlyTimes.length) return 0;
+  const now = Date.now();
+  let bestIdx = 0;
+  let bestDiff = Infinity;
+  for (let i = 0; i < Math.min(hourlyTimes.length, 48); i++) {
+    const diff = Math.abs(new Date(hourlyTimes[i]).getTime() - now);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
 // Transform raw Open-Meteo weather data into a friendly format
 function transformWeatherData(raw) {
   if (!raw) return null;
 
   const { current, hourly, daily } = raw;
-  const currentHourIndex = new Date().getHours();
-
+  const currentHourIndex = getCurrentHourIndex(hourly?.time);
   const weatherInfo = getWeatherInfo(current.weather_code, current.is_day);
 
   const transformedCurrent = {
     temp: current.temperature_2m,
+    apparent_temp: current.apparent_temperature,
     weather_code: current.weather_code,
     is_day: current.is_day,
     condition: weatherInfo.description,
     humidity: current.relative_humidity_2m,
     wind_speed: current.wind_speed_10m,
     wind_dir: current.wind_direction_10m,
-    pressure: current.pressure_msl,
+    pressure: current.pressure_msl ?? current.surface_pressure,
     uv: hourly?.uv_index?.[currentHourIndex] ?? 0,
     visibility: current.visibility,
     precip_prob: hourly?.precipitation_probability?.[currentHourIndex] ?? 0,
@@ -33,20 +71,26 @@ function transformWeatherData(raw) {
     last_updated: new Date().toISOString(),
   };
 
-  // Transform hourly data into array of objects (next 48 hours)
-  const transformedHourly = (hourly?.time || []).map((time, i) => ({
-    time,
-    temp: hourly.temperature_2m[i],
-    humidity: hourly.relative_humidity_2m[i],
-    precip_prob: hourly.precipitation_probability[i],
-    weather_code: hourly.weather_code[i],
-    wind_speed: hourly.wind_speed_10m[i],
-    wind_dir: hourly.wind_direction_10m[i],
-    pressure: hourly.pressure_msl[i],
-    visibility: hourly.visibility[i],
-    uv: hourly.uv_index[i],
-    is_day: (new Date(time).getHours() >= 6 && new Date(time).getHours() < 20) ? 1 : 0,
-  }));
+  // Transform next 24-48 hours starting from current hour
+  const startIdx = currentHourIndex;
+  const transformedHourly = (hourly?.time || []).slice(startIdx, startIdx + 48).map((time, offset) => {
+    const i = startIdx + offset;
+    const hr = new Date(time).getHours();
+    return {
+      time,
+      temp: hourly.temperature_2m[i],
+      apparent_temperature: hourly.apparent_temperature?.[i] ?? hourly.temperature_2m[i],
+      humidity: hourly.relative_humidity_2m[i],
+      precip_prob: hourly.precipitation_probability[i],
+      weather_code: hourly.weather_code[i],
+      wind_speed: hourly.wind_speed_10m[i],
+      wind_dir: hourly.wind_direction_10m[i],
+      pressure: hourly.pressure_msl[i],
+      visibility: hourly.visibility[i],
+      uv: hourly.uv_index[i],
+      is_day: hr >= 6 && hr < 20 ? 1 : 0,
+    };
+  });
 
   // Transform daily data into array of objects
   const transformedDaily = (daily?.time || []).map((date, i) => {
@@ -84,12 +128,12 @@ function transformAirQualityData(raw) {
   const aqiInfo = getAQILevel(aqi);
 
   const pollutants = {
-    'PM2.5': { value: current.pm2_5 ?? 0, unit: 'μg/m³', max: 75 },
+    'PM2.5': { value: current.pm2_5 ?? 0, unit: 'μg/m³', max: 35 },
     'PM10': { value: current.pm10 ?? 0, unit: 'μg/m³', max: 150 },
-    'CO': { value: Math.round((current.carbon_monoxide ?? 0) / 100) / 10, unit: 'mg/m³', max: 10 },
-    'NO₂': { value: current.nitrogen_dioxide ?? 0, unit: 'μg/m³', max: 200 },
-    'SO₂': { value: current.sulphur_dioxide ?? 0, unit: 'μg/m³', max: 350 },
-    'O₃': { value: current.ozone ?? 0, unit: 'μg/m³', max: 180 },
+    'O₃': { value: Math.round((current.ozone ?? 0) * 0.5), unit: 'ppb', max: 70 },
+    'NO₂': { value: Math.round((current.nitrogen_dioxide ?? 0) * 0.53), unit: 'ppb', max: 100 },
+    'SO₂': { value: Math.round(((current.sulphur_dioxide ?? 0) * 0.38) * 10) / 10, unit: 'ppb', max: 75 },
+    'CO': { value: Math.round(((current.carbon_monoxide ?? 0) / 1145) * 10) / 10, unit: 'ppm', max: 9 },
   };
 
   // Build 24-hour AQI history
@@ -110,18 +154,27 @@ function transformAirQualityData(raw) {
 }
 
 export const WeatherProvider = ({ children }) => {
-  const [location, setLocation] = useState(null);
+  const [location, setLocationState] = useState(getInitialLocation);
   const [weatherData, setWeatherData] = useState(null);
   const [airQualityData, setAirQualityData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const setLocation = useCallback((nextLoc) => {
+    setLocationState(nextLoc);
+    try {
+      localStorage.setItem('wp_selected_location', JSON.stringify(nextLoc));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const fetchWeatherData = useCallback(async (lat, lng) => {
     setLoading(true);
     setError(null);
     try {
       const [rawWeather, rawAqi] = await Promise.all([
-        fetchForecast(lat, lng),
+        fetchForecast(lat, lng, 10),
         fetchAirQuality(lat, lng),
       ]);
 
