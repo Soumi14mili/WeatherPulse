@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
 import {
   CloudSun, Sun, Moon, Cloud, CloudRain, CloudDrizzle, CloudSnow, CloudLightning, CloudFog,
-  Droplets, Wind, Gauge, Leaf, HeartPulse, BarChart2, ArrowRight, ArrowUpRight, Map,
+  Droplets, Wind, Gauge, Leaf, HeartPulse, BarChart2, ArrowRight, ArrowUpRight,
 } from 'lucide-react';
 import { useWeatherContext } from '../context/WeatherContext';
 import WeatherAnimationCanvas from '../components/animations/WeatherAnimationCanvas';
@@ -411,10 +411,11 @@ export default function HomePage() {
           }}
         />
 
-        {/* Subtle live weather animation canvas behind hero */}
+        {/* Subtle live weather animation canvas scoped inside hero */}
         {weatherData && (
-          <div style={{ position: 'absolute', inset: 0, zIndex: 1, opacity: 0.45, pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', inset: 0, zIndex: 1, opacity: 0.4, pointerEvents: 'none', overflow: 'hidden' }}>
             <WeatherAnimationCanvas
+              contained
               weatherCode={weatherData.current.weather_code}
               isDay={weatherData.current.is_day === 1}
             />
@@ -482,10 +483,6 @@ export default function HomePage() {
               <NavLink to="/air-quality" className="btn-glass">
                 Check air quality
               </NavLink>
-              <NavLink to="/map" className="btn-glass" title="Open interactive weather radar map">
-                <Map size={14} style={{ color: C.pulse }} />
-                <span>Radar map</span>
-              </NavLink>
             </div>
           </motion.div>
 
@@ -507,8 +504,7 @@ export default function HomePage() {
       <motion.section
         custom={1}
         initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-80px' }}
+        animate="visible"
         variants={fadeVariants}
         style={{
           maxWidth: 1280,
@@ -625,8 +621,7 @@ export default function HomePage() {
       <motion.section
         custom={2}
         initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-80px' }}
+        animate="visible"
         variants={fadeVariants}
         style={{
           maxWidth: 1280,
@@ -672,8 +667,7 @@ export default function HomePage() {
       <motion.section
         custom={3}
         initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-80px' }}
+        animate="visible"
         variants={fadeVariants}
         style={{
           textAlign: 'center',

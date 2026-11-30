@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { WeatherAnimationEngine, getAnimationTypeByCode } from '../../utils/animationEngine';
 import './weatherAnimations.css';
 
-export default function WeatherAnimationCanvas({ weatherCode, isDay = true }) {
+export default function WeatherAnimationCanvas({ weatherCode, isDay = true, contained = false }) {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
 
@@ -12,7 +12,6 @@ export default function WeatherAnimationCanvas({ weatherCode, isDay = true }) {
 
     const animationType = getAnimationTypeByCode(weatherCode);
 
-    // Initialize or re-create engine when weather type or day/night state changes
     if (engineRef.current) {
       engineRef.current.stop();
     }
@@ -21,7 +20,6 @@ export default function WeatherAnimationCanvas({ weatherCode, isDay = true }) {
     engineRef.current = engine;
     engine.start();
 
-    // Resize listener
     const handleResize = () => {
       if (engineRef.current) {
         engineRef.current.resize();
@@ -40,7 +38,10 @@ export default function WeatherAnimationCanvas({ weatherCode, isDay = true }) {
   }, [weatherCode, isDay]);
 
   return (
-    <div className="weather-animation-container weather-fade-in">
+    <div
+      className="weather-animation-container weather-fade-in"
+      style={contained ? { position: 'absolute', inset: 0, width: '100%', height: '100%' } : undefined}
+    >
       <canvas ref={canvasRef} className="weather-animation-canvas" />
     </div>
   );
