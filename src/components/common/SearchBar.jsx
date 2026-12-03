@@ -10,6 +10,7 @@ const SearchBar = ({ className = '', onSelectCity }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const wrapperRef = useRef(null);
 
   const debouncedQuery = useDebounce(query, 400);
@@ -20,12 +21,14 @@ const SearchBar = ({ className = '', onSelectCity }) => {
     const fetchCities = async () => {
       if (!debouncedQuery.trim()) {
         setResults([]);
+        setActiveIndex(-1);
         return;
       }
       setIsLoading(true);
       try {
         const data = await searchCities(debouncedQuery.trim());
         setResults(data || []);
+        setActiveIndex(data?.length ? 0 : -1);
       } catch (error) {
         console.error('Error searching cities', error);
       } finally {
@@ -58,9 +61,33 @@ const SearchBar = ({ className = '', onSelectCity }) => {
       country: city.country_code || city.country || '',
     });
     setQuery('');
+    setActiveIndex(-1);
     setIsOpen(false);
     if (onSelectCity) onSelectCity();
   };
+
+  const activeItems = query ? results : (favorites || []);
+
+  const handleKeyDown = (e) => {
+    if (!isOpen || !activeItems.length) {
+      if (e.key === 'Escape') setIsOpen(false);
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % activeItems.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? activeItems.length - 1 : prev - 1));
+    } else if (e.key === 'Enter' && activeIndex >= 0 && activeItems[activeIndex]) {
+      e.preventDefault();
+      handleSelect(activeItems[activeIndex]);
+    } else if (e.key === 'Escape') {
+      setIsOpen(false);
+    }
+  };
+
+  const showDropdown = isOpen && (query || favorites?.length > 0);
 
   return (
     <div ref={wrapperRef} className={className} style={{ position: 'relative', width: '100%', zIndex: 60 }}>
@@ -81,6 +108,11 @@ const SearchBar = ({ className = '', onSelectCity }) => {
         <input
           id="search"
           type="text"
+          role="combobox"
+          aria-expanded={Boolean(showDropdown)}
+          aria-autocomplete="list"
+          aria-controls="city-search-listbox"
+          aria-label="Search city"
           placeholder="Search city..."
           value={query}
           onChange={(e) => {
@@ -88,6 +120,7 @@ const SearchBar = ({ className = '', onSelectCity }) => {
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
+          onKeyDown={handleKeyDown}
           style={{
             flex: 1,
             background: 'transparent',
@@ -101,9 +134,11 @@ const SearchBar = ({ className = '', onSelectCity }) => {
         {query && (
           <button
             type="button"
+            aria-label="Clear search"
             onClick={() => {
               setQuery('');
               setResults([]);
+              setActiveIndex(-1);
             }}
             style={{
               background: 'none',
@@ -119,8 +154,10 @@ const SearchBar = ({ className = '', onSelectCity }) => {
         )}
       </div>
 
-      {isOpen && (query || favorites?.length > 0) && (
+      {showDropdown && (
         <div
+          id="city-search-listbox"
+          role="listbox"
           style={{
             position: 'absolute',
             top: 'calc(100% + 6px)',
@@ -143,32 +180,37 @@ const SearchBar = ({ className = '', onSelectCity }) => {
             </div>
           ) : results.length > 0 ? (
             <ul style={{ listStyle: 'none', margin: 0, padding: '0.25rem 0', maxHeight: 240, overflowY: 'auto' }}>
-              {results.map((city) => (
-                <li
-                  key={`${city.latitude}-${city.longitude}`}
-                  onClick={() => handleSelect(city)}
-                  style={{
-                    padding: '0.6rem 0.9rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.65rem',
-                    cursor: 'pointer',
-                    transition: 'background 0.15s',
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = 'rgb(94 234 212 / 0.08)'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-                >
-                  <MapPin size={14} style={{ color: 'var(--color-pulse)', flexShrink: 0 }} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--color-frost)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {city.name} {city.country_code ? `(${city.country_code})` : ''}
+              {results.map((city, idx) => {
+                const selected = idx === activeIndex;
+                return (
+                  <li
+                    key={`${city.latitude}-${city.longitude}`}
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => handleSelect(city)}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    style={{
+                      padding: '0.6rem 0.9rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.65rem',
+                      cursor: 'pointer',
+                      background: selected ? 'rgb(94 234 212 / 0.1)' : 'transparent',
+                      transition: 'background 0.15s',
+                    }}
+                  >
+                    <MapPin size={14} style={{ color: 'var(--color-pulse)', flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--color-frost)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {city.name} {city.country_code ? `(${city.country_code})` : ''}
+                      </div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--color-mist)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {city.admin1}{city.admin1 && city.country ? ', ' : ''}{city.country}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--color-mist)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {city.admin1}{city.admin1 && city.country ? ', ' : ''}{city.country}
-                    </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           ) : query ? (
             <div style={{ padding: '0.9rem', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--color-mist)' }}>
@@ -183,16 +225,18 @@ const SearchBar = ({ className = '', onSelectCity }) => {
                 {favorites?.map((fav, i) => (
                   <li
                     key={i}
+                    role="option"
+                    aria-selected={i === activeIndex}
                     onClick={() => handleSelect(fav)}
+                    onMouseEnter={() => setActiveIndex(i)}
                     style={{
                       padding: '0.55rem 0.9rem',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.6rem',
                       cursor: 'pointer',
+                      background: i === activeIndex ? 'rgb(94 234 212 / 0.1)' : 'transparent',
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgb(94 234 212 / 0.08)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                   >
                     <MapPin size={13} style={{ color: 'var(--color-pulse)' }} />
                     <span style={{ fontSize: '0.8125rem', color: 'var(--color-frost)' }}>{fav.name}</span>
