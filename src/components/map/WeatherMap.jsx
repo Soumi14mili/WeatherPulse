@@ -5,12 +5,11 @@ import 'leaflet/dist/leaflet.css';
 import { useWeatherContext } from '../../context/WeatherContext';
 import { reverseGeocode } from '../../services/geocodingService';
 import { fetchCurrentWeather } from '../../services/weatherService';
-import {
-  Navigation, Info, Layers, Droplets, Wind, Thermometer, Cloud,
-  Sun, Moon, CloudSun, CloudRain, CloudDrizzle, CloudSnow, CloudLightning, CloudFog, MapPin,
-} from 'lucide-react';
+import { Navigation, Info, Layers, Droplets, Wind, Thermometer, Cloud, MapPin } from 'lucide-react';
 import toast from 'react-hot-toast';
 import MapWeatherOverlay from './MapWeatherOverlay';
+import ConditionGlyph from '../common/ConditionGlyph';
+import { C } from '../../styles/tokens';
 import { getWeatherInfo } from '../../utils/weatherCodes';
 
 // Fix Leaflet default icon path issue in Vite
@@ -89,23 +88,6 @@ function MapEventsHandler({ onMapClick }) {
     },
   });
   return null;
-}
-
-function PopupWeatherIcon({ code, isDay = 1 }) {
-  const props = { size: 28, strokeWidth: 1.6 };
-  if (code === undefined || code === null || code <= 1) {
-    return isDay
-      ? <Sun {...props} style={{ color: '#fbbf24' }} />
-      : <Moon {...props} style={{ color: '#7cc4ff' }} />;
-  }
-  if (code === 2) return <CloudSun {...props} style={{ color: '#fbbf24' }} />;
-  if (code === 3) return <Cloud {...props} style={{ color: '#94a3b8' }} />;
-  if (code === 45 || code === 48) return <CloudFog {...props} style={{ color: '#94a3b8' }} />;
-  if (code >= 51 && code <= 57) return <CloudDrizzle {...props} style={{ color: '#7cc4ff' }} />;
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return <CloudSnow {...props} style={{ color: '#e6edf7' }} />;
-  if (code >= 95) return <CloudLightning {...props} style={{ color: '#a78bfa' }} />;
-  if (code >= 61 && code <= 82) return <CloudRain {...props} style={{ color: '#7cc4ff' }} />;
-  return <CloudSun {...props} style={{ color: '#fbbf24' }} />;
 }
 
 export default function WeatherMap() {
@@ -321,9 +303,9 @@ export default function WeatherMap() {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
-                <PopupWeatherIcon code={clickedWeatherData.code} isDay={clickedWeatherData.isDay} />
+                <ConditionGlyph code={clickedWeatherData.code} isDay={clickedWeatherData.isDay} size={28} />
                 <div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 0.95, color: '#e6edf7' }}>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 0.95, color: C.frost }}>
                     {clickedWeatherData.temp}°
                   </div>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: '#94a3b8', marginTop: 2 }}>
