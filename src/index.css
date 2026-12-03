@@ -416,6 +416,31 @@ body {
   }
 }
 
+.wp-justify-end-desktop {
+  justify-self: start;
+}
+@media (min-width: 769px) {
+  .wp-justify-end-desktop {
+    justify-self: end;
+  }
+}
+
+.wp-forecast-row {
+  display: grid;
+  grid-template-columns: 64px 26px minmax(90px, 1.1fr) 34px minmax(80px, 1.2fr) 34px 48px;
+  align-items: center;
+  gap: 0.65rem;
+}
+@media (max-width: 640px) {
+  .wp-forecast-row {
+    grid-template-columns: 54px 24px 30px minmax(52px, 1fr) 30px 42px;
+    gap: 0.45rem;
+  }
+  .wp-forecast-cond {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-rain-streak,
   .anim-ping-ring,
