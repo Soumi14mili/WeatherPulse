@@ -36,8 +36,18 @@ export default function Navbar() {
         setLocPopoverOpen(false);
       }
     };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setLocPopoverOpen(false);
+        setMobileOpen(false);
+      }
+    };
     document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   const handleDetectLocation = () => {
@@ -138,6 +148,7 @@ export default function Navbar() {
 
         {/* ── Center floating nav pill ── */}
         <nav
+          aria-label="Primary navigation"
           className="hidden md:flex"
           style={{
             alignItems: 'center',
@@ -186,6 +197,9 @@ export default function Navbar() {
             type="button"
             onClick={() => setLocPopoverOpen((v) => !v)}
             title="Change location or open Weather Map"
+            aria-expanded={locPopoverOpen}
+            aria-haspopup="dialog"
+            aria-label={`Change location, currently ${cityName}`}
             className="hidden sm:inline-flex"
             style={{
               alignItems: 'center',
