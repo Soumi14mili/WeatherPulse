@@ -1,10 +1,18 @@
 const BASE_URL = 'https://api.open-meteo.com/v1/forecast';
+const REQUEST_TIMEOUT_MS = 12000;
 
 export const fetchCurrentWeather = async (lat, lng) => {
   return fetchForecast(lat, lng, 1);
 };
 
 export const fetchForecast = async (lat, lng, days = 10) => {
+  if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) {
+    throw new Error('Valid latitude and longitude coordinates are required');
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   const params = new URLSearchParams({
     latitude: lat,
     longitude: lng,
@@ -15,9 +23,13 @@ export const fetchForecast = async (lat, lng, days = 10) => {
     forecast_days: days,
   });
 
-  const response = await fetch(`${BASE_URL}?${params.toString()}`);
-  if (!response.ok) {
-    throw new Error('Failed to fetch weather data');
+  try {
+    const response = await fetch(`${BASE_URL}?${params.toString()}`, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`Weather API responded with status ${response.status}`);
+    }
+    return response.json();
+  } finally {
+    clearTimeout(timeout);
   }
-  return response.json();
 };
