@@ -501,11 +501,8 @@ export default function ForecastPage() {
                 return (
                   <div
                     key={day.date || i}
+                    className="wp-forecast-row"
                     style={{
-                      display: 'grid',
-                      gridTemplateColumns: '64px 26px minmax(90px, 1.1fr) 34px minmax(80px, 1.2fr) 34px 48px',
-                      alignItems: 'center',
-                      gap: '0.65rem',
                       padding: '0.7rem 0.75rem',
                       borderRadius: '0.75rem',
                       background: isToday ? 'rgb(255 255 255 / 0.05)' : 'transparent',
@@ -526,7 +523,7 @@ export default function ForecastPage() {
                       <ConditionIcon code={day.weather_code} isDay={1} size={18} />
                     </div>
 
-                    <div style={{ ...sans, fontSize: 13, color: C.mist, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div className="wp-forecast-cond" style={{ ...sans, fontSize: 13, color: C.mist, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {day.condition}
                     </div>
 

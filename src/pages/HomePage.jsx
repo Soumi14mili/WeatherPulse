@@ -411,9 +411,9 @@ export default function HomePage() {
           }}
         />
 
-        {/* Subtle live weather animation canvas scoped inside hero */}
-        {weatherData && (
-          <div style={{ position: 'absolute', inset: 0, zIndex: 1, opacity: 0.4, pointerEvents: 'none', overflow: 'hidden' }}>
+        {/* Live weather animation canvas scoped inside hero for active precip/fog/storms */}
+        {weatherData && weatherData.current.weather_code >= 45 && (
+          <div style={{ position: 'absolute', inset: 0, zIndex: 1, opacity: 0.45, pointerEvents: 'none', overflow: 'hidden' }}>
             <WeatherAnimationCanvas
               contained
               weatherCode={weatherData.current.weather_code}
@@ -532,12 +532,12 @@ export default function HomePage() {
             <em style={{ fontStyle: 'italic', color: C.mist }}>decoded.</em>
           </h2>
           <p
+            className="wp-justify-end-desktop"
             style={{
               fontSize: '0.9375rem',
               color: C.mist,
               lineHeight: 1.65,
               maxWidth: 380,
-              justifySelf: 'end',
               margin: 0,
             }}
           >
