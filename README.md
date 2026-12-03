@@ -4,7 +4,7 @@
 
 <h1>🌤️ WeatherPulse</h1>
 
-<p><strong>A beautiful, real-time weather dashboard with immersive animations, interactive maps, and smart health insights.</strong></p>
+<p><strong>An atmospheric dark-glass weather, air quality, and health intelligence dashboard built with React 19, Vite 6, Recharts, Leaflet, and Open-Meteo.</strong></p>
 
 <p>
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white"/>
@@ -23,113 +23,54 @@
 
 ---
 
-## ✨ Features
+## ✨ Key Views & Features
 
-### 🌧️ Real-Time Weather Animations
-WeatherPulse renders immersive full-screen canvas animations that change dynamically with the actual weather:
+### 🌌 Overview (`/`)
+- **Atmospheric Hero**: Storm backdrop (`hero-storm.jpg`), real-time weather animation canvas for precipitation/fog/storms, falling rain streak layer, and a live weather summary card (`ConditionGlyph`, 12-hour `TempSparkline`, humidity, wind speed, UV, and AQI).
+- **Global City Marquee & Four Lenses**: Continuous ticker bar plus interactive navigation cards linking directly into Forecast, Air Quality, Health, and Analytics.
 
-| Condition | Animation |
-|-----------|-----------|
-| 🌧️ **Rain** | Layered rain streaks (depth effect) with elliptical **splash ripple rings** at the bottom |
-| ⛈️ **Thunderstorm** | Heavy rain + **jagged zigzag lightning bolt** with glowing halo, branching forks, screen flash |
-| ❄️ **Snow** | Realistic **6-pointed crystalline snowflakes** with sway, rotation, and branches |
-| ☀️ **Clear Day** | **Rotating sun disk** with pulsing golden halo, 12 warm rays, shimmer dust particles |
-| 🌙 **Clear Night** | **Twinkling stars** with pulse + periodic **shooting stars** streaking across the sky |
-| ☁️ **Cloudy** | Layered cloud puffs with **depth parallax** (back/front layers) and soft shadows |
-| 🌫️ **Fog** | Rolling multi-layer fog ribbons with slow drift |
-| 💨 **Wind** | Curved **Bézier streaks** for organic wind feel |
+### 🌦️ 10-Day Forecast (`/forecast`)
+- **Next 24 Hours Interactive Chart**: Segmented toggle between **Temperature** (with dashed feels-like overlay), **Precipitation** probability bars, and **Wind** velocity curves (`Recharts`).
+- **Scrollable Hourly Strip & 10-Day Outlook**: Range bars scaled to the weekly min/max temperature span, alongside a live **Daylight Arc** sunrise/sunset tracker and 6 environmental metric cards.
 
-The entire app background also **shifts colour with the weather** — dark blue for rain, deep purple for storms, ice blue for snow, midnight black for clear nights.
+### 🫁 Air Quality (`/air-quality`)
+- **US AQI Arc Gauge**: 270° circular gauge with tick marks and 5 EPA category bands.
+- **Six Tracked Pollutants**: Cards for `PM₂.₅`, `PM₁₀`, `O₃`, `NO₂`, `SO₂`, and `CO` showing limit percentages, 24-hour trajectory bar chart, nearby station breakdown, and exposure guidance.
 
----
+### ❤️ Health Intelligence (`/health`)
+- **Outdoor Wellness Ring**: Composite score with daily hydration target and safe sun exposure window.
+- **Condition Risk Indices & UV Bell Curve**: Individual ring gauges for Migraine, Asthma, Arthritis, and Heat stress, pollen breakdown bars, chronological daytime UV curve (`06:00–19:00`), and 10-segment activity rating cards.
 
-<img src="public/screenshots/animations.png" alt="Weather Animations" width="100%" style="border-radius:12px"/>
+### 📊 Climate Analytics (`/analytics`)
+- **KPIs & Dual-Axis Chart**: Monthly temperature vs. 30-year baseline line with rainfall bars (`2025` / `2024` switcher).
+- **52-Week Thermal Heatmap & Year in Numbers**: Full-year `52×7` temperature matrix and pill gauges.
 
-*Four of WeatherPulse's eight real-time weather animations — Rain, Thunderstorm, Snow, and Clear Night*
-
----
-
-### 🗺️ Interactive Weather Map
-
-<img src="public/screenshots/map.png" alt="Interactive Map" width="100%" style="border-radius:12px"/>
-
-- **Tap any place** on the map to instantly see weather: temperature, feels-like, humidity, wind speed, and condition emoji
-- **Find Me** — locate your GPS position with a pulsing blue dot and accuracy radius circle
-- **Custom location pins** — a purple active-city marker, distinct from the pulsing GPS dot
-- **Weather Overlay Layers** — toggle Rain radar (🌧️), Clouds (☁️), Temperature (🌡️), and Wind (💨) over the map
-- Rain radar works immediately via **free RainViewer** — no API key required
-- Light / Dark tile themes that switch automatically with the app theme
+### 🗺️ Interactive Radar Map (`/map`)
+- **Dark Basemap & Rain Radar**: Esri World Dark Gray basemap paired with live RainViewer precipitation radar (`maxNativeZoom: 7`), tap-anywhere Open-Meteo coordinate popups, GPS location dot with accuracy radius, and optional OpenWeatherMap tile overlays (`Clouds`, `Temp`, `Wind`).
 
 ---
 
-### 📊 Dashboard & Widgets
-
-<img src="public/screenshots/dashboard.png" alt="Dashboard" width="100%" style="border-radius:12px"/>
-
-- **AI Smart Summary** — a natural-language description of current conditions
-- **Live weather alerts** — extreme temperature, poor AQI, high UV, and wind warnings
-- **10 draggable widgets** — rearrange your dashboard via drag-and-drop (dnd-kit):
-  - 🌡️ Temperature (current, feels-like, high/low)
-  - 💧 Humidity with arc gauge
-  - 💨 Wind speed + compass direction
-  - 🔵 Atmospheric Pressure
-  - ☀️ UV Index with risk level
-  - 👁️ Visibility
-  - 🌧️ Rain / Precipitation probability
-  - 🌱 Air Quality Index (AQI)
-  - 🌅 Sunrise & Sunset times
-  - 🌙 Moon Phase
-- **Share** current weather summary or **Export as PDF**
-
----
-
-### 📈 Forecast & Analytics
-
-<img src="public/screenshots/forecast.png" alt="Forecast" width="100%" style="border-radius:12px"/>
-
-- **24-hour hourly forecast** — horizontal scrollable cards with temperature, weather icon, and rain probability
-- **7-day daily forecast** — with high/low temperatures and condition icons
-- **Temperature trend chart** — smooth area chart (Recharts)
-- **Analytics page** — 4 interactive charts for Temperature, Precipitation, Wind Speed, and Humidity — switchable between 24h and 7-day views
-
----
-
-### 🫁 Air Quality & Health
-
-- **AQI gauge** — animated arc gauge showing US AQI
-- **Pollutant breakdown** — PM2.5, PM10, CO, NO₂, SO₂, O₃ with progress bars
-- **24-hour AQI trend chart**
-- **Health recommendations** based on current AQI
-- **Health Advisor page** — personalized health tips based on weather, UV, and air quality
-
----
-
-## 🚀 Tech Stack
+## 🚀 Tech Stack & Architecture
 
 | Technology | Purpose |
 |---|---|
-| **React 19** | UI framework |
-| **Vite 6** | Build tool |
-| **Tailwind CSS v4** | Styling with custom design tokens |
-| **Framer Motion** | Page transitions and micro-animations |
-| **Canvas API** | Real-time weather particle animations |
-| **Leaflet + react-leaflet** | Interactive map |
-| **Open-Meteo API** | Weather data (free, no key needed) |
-| **Open-Meteo Air Quality** | AQI + pollutant data (free) |
-| **RainViewer** | Free rain radar tile overlay |
-| **Recharts** | Analytics charts |
-| **dnd-kit** | Drag-and-drop widget reordering |
-| **react-hot-toast** | Toast notifications |
+| **React 19 + React Router 7** | Route-level `React.lazy` + `Suspense` UI architecture with `ErrorBoundary` |
+| **Vite 6 + vite-plugin-pwa** | Vendor chunk splitting (`react`, `recharts`, `framer-motion`, `leaflet`) & PWA manifest |
+| **Instrument Serif / Manrope / JetBrains Mono** | Editorial typography and telemetry labels on an obsidian glass palette (`#060a13` / `#5eead4`) |
+| **Recharts** | Temperature, precipitation, wind, UV, AQI, and annual climate charts |
+| **Leaflet + react-leaflet** | Interactive map with Esri Dark Gray tiles & RainViewer radar |
+| **Open-Meteo APIs** | Weather, 10-day forecasts, US AQI, and city geocoding (no API key required) |
+| **Node.js `node:test`** | Built-in zero-dependency unit test suite |
 
 ---
 
 ## 🛠️ Getting Started
 
 ### Prerequisites
-- Node.js 18+
-- npm or yarn
+- Node.js 20+ (Node 26 supported)
+- npm
 
-### Installation
+### Installation & Commands
 
 ```bash
 # Clone the repository
@@ -139,21 +80,23 @@ cd WeatherPulse
 # Install dependencies
 npm install
 
-# Start the development server
+# Start the development server (http://localhost:3000)
 npm run dev
+
+# Run unit tests
+npm test
+
+# Build optimized production bundle
+npm run build
 ```
 
-The app opens at **http://localhost:3000** — no API key required to get started!
+### Optional: OpenWeatherMap Tile Layers
 
-### Optional: Weather Map Overlays
-
-For full weather tile overlays (Clouds, Temperature, Wind layers), get a **free** API key from [openweathermap.org](https://openweathermap.org/api) and add it to `.env`:
+Rain radar works immediately via **RainViewer** with no key. To enable `Clouds`, `Temp`, and `Wind` tile layers on `/map`, add an API key in `.env`:
 
 ```env
 VITE_OWM_API_KEY=your_openweathermap_api_key_here
 ```
-
-> Rain radar works immediately via RainViewer — **no key needed**.
 
 ---
 
@@ -162,73 +105,40 @@ VITE_OWM_API_KEY=your_openweathermap_api_key_here
 ```
 src/
 ├── components/
-│   ├── animations/
-│   │   ├── WeatherAnimationCanvas.jsx   # Full-screen canvas animation controller
-│   │   └── weatherAnimations.css        # Animation CSS + transitions
-│   ├── charts/
-│   │   └── WeatherChart.jsx             # Reusable chart component (Recharts)
-│   ├── common/                          # GlassCard, SearchBar, Skeleton, WeatherIcon...
-│   ├── dashboard/                       # 10 weather widgets (Temp, Wind, Humidity...)
-│   ├── layout/                          # Navbar, PageWrapper
-│   └── map/
-│       ├── WeatherMap.jsx               # Full interactive Leaflet map
-│       └── MapWeatherOverlay.jsx        # Weather tile layer manager
-├── context/
-│   ├── WeatherContext.jsx               # Global weather state + data fetching
-│   └── ThemeContext.jsx                 # Dark/light mode
-├── pages/
-│   ├── HomePage.jsx                     # Main dashboard
-│   ├── ForecastPage.jsx                 # Hourly + 7-day forecast
-│   ├── AirQualityPage.jsx               # AQI + pollutants
-│   ├── HealthAdvisorPage.jsx            # Health recommendations
-│   ├── AnalyticsPage.jsx                # Interactive charts
-│   └── MapPage.jsx                      # Full-screen map explorer
-├── services/
-│   ├── weatherService.js                # Open-Meteo weather API
-│   ├── airQualityService.js             # Open-Meteo AQI API
-│   └── geocodingService.js              # Reverse geocoding
-└── utils/
-    ├── animationEngine.js               # Canvas particle animation engine v2
-    ├── weatherCodes.js                  # WMO weather code → icon/description
-    ├── smartSummary.js                  # AI-style weather summary generator
-    └── ...
+│   ├── air/             # UsAqiGauge, PollutantGrid, AqiHistoryChart, NearbyStationsCard, AirAdviceRow
+│   ├── analytics/       # ClimateKpiRow, MonthlyClimateChart, TemperatureHeatmap, YearInNumbersCard
+│   ├── animations/      # WeatherAnimationCanvas + particle engine integration
+│   ├── common/          # ConditionGlyph, ErrorBoundary, RouteLoadingSkeleton, SearchBar
+│   ├── forecast/        # HourlyChartSection, HourlyStrip, TenDayOutlook, DaylightArc, ForecastMetricsGrid
+│   ├── health/          # WellnessRing, WellnessBanner, ConditionRiskCard, PollenBreakdownCard, UvDaylightChart, ActivityForecastGrid
+│   ├── home/            # RainLayer, TempSparkline, LiveWeatherCard, CityTicker, AtmosphereLenses, NetworkStatsBanner
+│   ├── layout/          # Navbar, Footer, PageWrapper
+│   └── map/             # WeatherMap, MapWeatherOverlay
+├── context/             # WeatherContext, ThemeContext, FavoritesContext
+├── pages/               # HomePage, ForecastPage, AirQualityPage, HealthAdvisorPage, AnalyticsPage, MapPage
+├── services/            # weatherService, airQualityService, geocodingService (AbortController timeouts)
+├── styles/              # tokens.js shared palette, typography, and glass card tokens
+└── utils/               # formatters, healthMetrics, analyticsHelpers, weatherCodes, animationEngine
+tests/
+├── airQuality.test.js
+├── analyticsHelpers.test.js
+├── formatters.test.js
+├── healthMetrics.test.js
+└── weatherCodes.test.js
 ```
 
 ---
 
-## 🌐 APIs Used (All Free)
+## 🌐 APIs Used
 
 | API | Usage | Key Required? |
 |---|---|---|
-| [Open-Meteo](https://open-meteo.com/) | Weather + forecast data | ❌ No |
-| [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api) | AQI + pollutants | ❌ No |
-| [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | City search | ❌ No |
-| [CartoDB](https://carto.com/) | Map tiles (light + dark) | ❌ No |
-| [RainViewer](https://www.rainviewer.com/api.html) | Rain radar map overlay | ❌ No |
-| [OpenWeatherMap](https://openweathermap.org/api) | Cloud/Temp/Wind overlays | ✅ Free tier |
-
----
-
-## 📸 More Screenshots
-
-<table>
-  <tr>
-    <td width="50%"><img src="public/screenshots/forecast.png" alt="Forecast Page"/><br/><em>7-day forecast + temperature trend chart</em></td>
-    <td width="50%"><img src="public/screenshots/map.png" alt="Map Page"/><br/><em>Interactive map with weather popup + layer controls</em></td>
-  </tr>
-</table>
-
----
-
-## 🤝 Contributing
-
-Contributions, issues and feature requests are welcome! Feel free to check the [issues page](https://github.com/Soumi14mili/WeatherPulse/issues).
-
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+| [Open-Meteo](https://open-meteo.com/) | Current weather & 10-day hourly/daily forecasts | ❌ No |
+| [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api) | US AQI + 6 tracked pollutants | ❌ No |
+| [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | City search + Nominatim reverse geocoding | ❌ No |
+| [Esri World Dark Gray](https://www.arcgis.com/) | Dark interactive basemap tiles | ❌ No |
+| [RainViewer](https://www.rainviewer.com/api.html) | Live precipitation radar tiles | ❌ No |
+| [OpenWeatherMap](https://openweathermap.org/api) | Optional Cloud / Temp / Wind overlays | ✅ Free tier |
 
 ---
 
@@ -236,12 +146,8 @@ Contributions, issues and feature requests are welcome! Feel free to check the [
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
----
-
 <div align="center">
 
 Made with ❤️ by [Soumi14mili](https://github.com/Soumi14mili)
-
-⭐ **Star this repo if you found it useful!** ⭐
 
 </div>
