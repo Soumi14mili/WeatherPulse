@@ -148,3 +148,73 @@ function CloudDeck({ color, opacity }) {
     </div>
   )
 }
+
+function Bolts() {
+  return (
+    <>
+      <div className="anim-sky-flash absolute inset-0 bg-[radial-gradient(ellipse_at_60%_20%,rgba(200,215,255,0.9),rgba(140,160,255,0.25)_50%,transparent_75%)]" />
+      <svg className="anim-bolt absolute left-[62%] top-0 h-[62%] w-auto" viewBox="0 0 80 320" fill="none">
+        <path d="M44 0 L30 90 L46 94 L22 190 L38 194 L14 320 M30 90 L12 140 M22 190 L52 238" stroke="#f2f6ff" strokeWidth="2.5" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 0 8px #b7d0ff) drop-shadow(0 0 26px #7ca6ff)' }} />
+      </svg>
+      <svg className="anim-bolt-2 absolute left-[24%] top-0 h-[45%] w-auto" viewBox="0 0 60 240" fill="none">
+        <path d="M30 0 L20 70 L34 74 L16 150 L28 152 L10 240" stroke="#f2f6ff" strokeWidth="2" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 0 8px #b7d0ff) drop-shadow(0 0 22px #7ca6ff)' }} />
+      </svg>
+    </>
+  )
+}
+
+export function SkyBackdrop({ sky, isDay }) {
+  const m = mood(sky, isDay)
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <AnimatePresence>
+        <motion.div
+          key={`${m.key}-${sky}`}
+          className="absolute inset-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.6, ease: 'easeInOut' }}
+        >
+          <div className="absolute inset-0" style={{ background: m.sky }} />
+          <div className="absolute inset-x-0 bottom-[25%] h-[35%]" style={{ background: `radial-gradient(ellipse 70% 100% at 50% 100%, ${m.horizon}, transparent 70%)` }} />
+
+          {!isDay && (sky === 'clear' || sky === 'partly') && (
+            <>
+              <Stars />
+              <Moon />
+            </>
+          )}
+          {isDay && sky === 'clear' && <Sun />}
+          {isDay && sky === 'partly' && <Sun dim />}
+          {isDay && sky === 'snow' && <div className="absolute right-[18%] top-[10%] h-40 w-40 rounded-full bg-white/40 blur-3xl" />}
+          {isDay && sky === 'fog' && <div className="absolute right-[20%] top-[12%] h-32 w-32 rounded-full bg-white/70 blur-2xl" />}
+
+          {sky === 'clear' && isDay && <CloudLayer count={2} color="#ffffff" shade="#e9f1fb" opacity={0.55} top={30} speed={0.6} />}
+          {sky === 'partly' && <CloudLayer count={7} color={isDay ? '#ffffff' : '#3a4566'} shade={isDay ? '#d4e0ee' : '#232b44'} opacity={0.95} top={45} />}
+          {sky === 'cloudy' && (
+            <>
+              <CloudDeck color={isDay ? '#c9d0d8' : '#2b3242'} opacity={0.9} />
+              <CloudLayer count={9} color={isDay ? '#e2e6ea' : '#30384a'} shade={isDay ? '#a8b1bc' : '#1d2330'} opacity={0.9} top={50} speed={0.8} seed={10} />
+            </>
+          )}
+          {sky === 'rain' && (
+            <>
+              <CloudDeck color={isDay ? '#3f4a58' : '#1a1f2a'} opacity={1} />
+              <CloudLayer count={8} color={isDay ? '#56616e' : '#22283a'} shade={isDay ? '#2f3844' : '#121621'} opacity={0.95} top={40} speed={1.4} seed={20} />
+            </>
+          )}
+          {sky === 'snow' && <CloudDeck color="#eef1f5" opacity={0.85} />}
+          {sky === 'storm' && (
+            <>
+              <CloudDeck color="#1c2233" opacity={1} />
+              <CloudLayer count={10} color="#2a3044" shade="#0d1018" opacity={1} top={40} speed={2.2} seed={30} />
+              <Bolts />
+            </>
+          )}
+          {sky === 'fog' && <CloudDeck color="#e4e8ec" opacity={0.9} />}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
