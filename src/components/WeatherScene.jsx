@@ -87,3 +87,64 @@ function Stars() {
     </>
   )
 }
+
+/** A cumulus cloud built from overlapping soft puffs. */
+function Cloud({ color, shade, w }) {
+  const puffs = [
+    [0, 45, 42], [22, 22, 52], [46, 12, 58], [68, 26, 48], [86, 44, 36], [30, 48, 46], [58, 46, 50],
+  ]
+  return (
+    <div className="relative" style={{ width: w, height: w * 0.42 }}>
+      {puffs.map(([x, y, s], i) => (
+        <span
+          key={i}
+          className="absolute rounded-full"
+          style={{
+            left: `${x - 6}%`,
+            top: `${y - 14}%`,
+            width: `${s}%`,
+            aspectRatio: '1',
+            background: `radial-gradient(circle at 50% 35%, ${color} 0%, ${color} 40%, ${shade} 75%, transparent 76%)`,
+            filter: 'blur(6px)',
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+function CloudLayer({ count, color, shade, opacity, top = 50, speed = 1, seed = 0 }) {
+  const clouds = useMemo(
+    () => Array.from({ length: count }, (_, i) => ({ t: rand(i + seed) * top, w: 260 + rand(i + seed + 1) * 420, s: (70 + rand(i + seed + 2) * 80) / speed, d: -rand(i + seed + 3) * 150, o: opacity * (0.6 + rand(i + seed + 4) * 0.4) })),
+    [count, top, speed, seed, opacity],
+  )
+  return (
+    <>
+      {clouds.map((c, i) => (
+        <div key={i} className="anim-cloud absolute left-0" style={{ top: `${c.t}%`, opacity: c.o, animationDuration: `${c.s}s`, animationDelay: `${c.d}s` }}>
+          <Cloud color={color} shade={shade} w={c.w} />
+        </div>
+      ))}
+    </>
+  )
+}
+
+/** Heavy, flat overcast deck for rain/storm/cloudy. */
+function CloudDeck({ color, opacity }) {
+  return (
+    <div className="absolute inset-x-0 top-0 h-[55%]" style={{ opacity }}>
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="anim-fog absolute -left-1/4 h-full w-[150%] blur-2xl"
+          style={{
+            top: `${i * -12}%`,
+            background: `radial-gradient(ellipse 30% 40% at 20% 40%, ${color}, transparent), radial-gradient(ellipse 35% 45% at 55% 30%, ${color}, transparent), radial-gradient(ellipse 30% 40% at 85% 45%, ${color}, transparent)`,
+            animationDuration: `${40 + i * 15}s`,
+            animationDirection: i % 2 ? 'reverse' : 'normal',
+          }}
+        />
+      ))}
+    </div>
+  )
+}
