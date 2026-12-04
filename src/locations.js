@@ -68,3 +68,47 @@ export const indiaPlaces = india.map(build('india'))
 export const worldPlaces = world.map(build('world'))
 export const places = [...indiaPlaces, ...worldPlaces]
 export const featuredIds = ['delhi', 'mumbai', 'jaipur', 'kolkata', 'bengaluru', 'agra']
+
+function distanceKm(a, b) {
+  const rad = Math.PI / 180
+  const dLat = (b.lat - a.lat) * rad
+  const dLon = (b.lon - a.lon) * rad
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2
+  return 12742 * Math.asin(Math.sqrt(h))
+}
+
+/** Build a Place for any Indian town, borrowing the nearest capital's landmark. */
+export function townPlace(t) {
+  const pt = { lat: t.latitude, lon: t.longitude }
+  const near = indiaPlaces.reduce((best, p) => (distanceKm(pt, p) < distanceKm(pt, best) ? p : best))
+  return {
+    ...near,
+    id: `geo-${t.id}`,
+    name: t.name,
+    region: `${t.admin1 ?? 'India'}, IN`,
+    lat: t.latitude,
+    lon: t.longitude,
+    borrowedFrom: near.name,
+  }
+}
+
+export const skyMeta = {
+  clear: { label: 'Clear', tagline: 'Golden light and open skies' },
+  partly: { label: 'Partly cloudy', tagline: 'Sun breaking through drifting cloud' },
+  cloudy: { label: 'Overcast', tagline: 'A soft grey ceiling overhead' },
+  fog: { label: 'Fog', tagline: 'Mist rolling in' },
+  rain: { label: 'Rain', tagline: 'Steady rain across the city' },
+  snow: { label: 'Snow', tagline: 'Snow settling over the streets' },
+  storm: { label: 'Thunderstorm', tagline: 'Lightning on the horizon' },
+}
+
+/** WMO weather code → sky category */
+export function skyFromCode(code) {
+  if (code === 0) return 'clear'
+  if (code <= 2) return 'partly'
+  if (code === 3) return 'cloudy'
+  if (code === 45 || code === 48) return 'fog'
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow'
+  if (code >= 95) return 'storm'
+  return 'rain'
+}
