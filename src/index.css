@@ -98,3 +98,66 @@
   20%, 80% { opacity: 0.8; }
   50% { transform: translate(30px, -60px); }
 }
+@keyframes lightning {
+  0%, 89%, 92%, 95%, 100% { opacity: 0; }
+  90% { opacity: 0.55; }
+  93% { opacity: 0.25; }
+  94% { opacity: 0.7; }
+}
+@keyframes bolt {
+  0%, 89%, 96%, 100% { opacity: 0; }
+  90%, 94% { opacity: 1; }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes sky-flash {
+  0%, 87%, 91%, 100% { opacity: 0; }
+  88% { opacity: 0.9; }
+  89% { opacity: 0.3; }
+  90% { opacity: 1; }
+}
+@keyframes flash {
+  0%, 87%, 92%, 100% { opacity: 0; }
+  88% { opacity: 0.6; }
+  89% { opacity: 0.15; }
+  90% { opacity: 0.75; }
+}
+@keyframes bolt-2 {
+  0%, 44%, 49%, 100% { opacity: 0; }
+  45%, 47% { opacity: 1; }
+}
+@keyframes sky-bolt {
+  0%, 87%, 92%, 100% { opacity: 0; }
+  88%, 90% { opacity: 1; }
+}
+@keyframes splash {
+  0% { transform: scale(0.2); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes shooting {
+  0%, 80% { transform: translate(0, 0) rotate(20deg); opacity: 0; }
+  82% { opacity: 1; }
+  90%, 100% { transform: translate(40vw, 14vw) rotate(20deg); opacity: 0; }
+}
+.anim-snow { animation: snow linear infinite; }
+.anim-cloud { animation: cloud linear infinite; }
+.anim-fog { animation: fog ease-in-out infinite; }
+.anim-twinkle { animation: twinkle 3s ease-in-out infinite; }
+.anim-mote { animation: mote ease-in-out infinite; }
+.anim-lightning { animation: lightning 7s linear infinite; }
+.anim-bolt { animation: sky-bolt 7s linear infinite; }
+.anim-bolt-2 { animation: bolt-2 7s linear infinite; }
+.anim-sky-flash { animation: sky-flash 7s linear infinite; }
+.anim-flash { animation: flash 7s linear infinite; }
+.anim-splash { animation: splash 0.9s ease-out infinite; }
+.anim-shooting { animation: shooting 9s ease-in infinite; }
+.anim-spin-slow { animation: spin-slow 120s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rain, .anim-ping-ring, .anim-marquee, .anim-drift, .anim-snow, .anim-cloud, .anim-fog,
+  .anim-twinkle, .anim-mote, .anim-lightning, .anim-bolt, .anim-spin-slow, .anim-bolt-2,
+  .anim-sky-flash, .anim-flash, .anim-splash, .anim-shooting { animation: none; }
+  .anim-bolt, .anim-bolt-2, .anim-sky-flash, .anim-flash, .anim-splash, .anim-shooting { opacity: 0; }
+}
