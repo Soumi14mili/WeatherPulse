@@ -37,3 +37,53 @@ function mood(sky, isDay) {
 export function skySwatch(sky, isDay) {
   return mood(sky, isDay).sky
 }
+
+/* ---------- sky elements ---------- */
+
+function Sun({ dim = false }) {
+  return (
+    <div className="absolute right-[8%] top-[8%] h-[38vw] max-h-[560px] w-[38vw] max-w-[560px] -translate-y-1/4 translate-x-1/4">
+      <div
+        className="anim-spin-slow absolute inset-0 rounded-full mix-blend-screen"
+        style={{
+          opacity: dim ? 0.25 : 0.5,
+          background: 'repeating-conic-gradient(from 0deg, rgba(255,236,190,0.45) 0deg 3deg, transparent 3deg 14deg)',
+          maskImage: 'radial-gradient(circle, black 8%, transparent 62%)',
+          WebkitMaskImage: 'radial-gradient(circle, black 8%, transparent 62%)',
+        }}
+      />
+      <motion.div
+        className="absolute inset-[18%] rounded-full mix-blend-screen"
+        style={{ background: 'radial-gradient(circle, rgba(255,250,230,1) 0%, rgba(255,226,160,0.75) 12%, rgba(255,200,110,0.25) 35%, transparent 65%)' }}
+        animate={{ scale: [1, 1.06, 1], opacity: dim ? [0.55, 0.7, 0.55] : [0.9, 1, 0.9] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <div className="absolute left-1/2 top-1/2 h-[9%] w-[9%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fffaf0] shadow-[0_0_60px_25px_rgba(255,240,200,0.8)]" />
+    </div>
+  )
+}
+
+function Moon() {
+  return (
+    <div className="absolute right-[14%] top-[14%]">
+      <div className="h-20 w-20 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fffdf5,#e8e4d6_60%,#cfc9b6)] shadow-[0_0_90px_30px_rgba(230,230,255,0.22)]" />
+      <div className="absolute left-5 top-6 h-3 w-3 rounded-full bg-black/10" />
+      <div className="absolute left-11 top-11 h-2 w-2 rounded-full bg-black/10" />
+    </div>
+  )
+}
+
+function Stars() {
+  const stars = useMemo(
+    () => Array.from({ length: 120 }, (_, i) => ({ l: rand(i) * 100, t: rand(i + 1) * 60, z: 1 + rand(i + 2) * 1.8, d: -rand(i + 3) * 4, s: 2 + rand(i + 4) * 3 })),
+    [],
+  )
+  return (
+    <>
+      {stars.map((s, i) => (
+        <span key={i} className="anim-twinkle absolute rounded-full bg-white" style={{ left: `${s.l}%`, top: `${s.t}%`, width: s.z, height: s.z, animationDelay: `${s.d}s`, animationDuration: `${s.s}s` }} />
+      ))}
+      <span className="anim-shooting absolute left-[20%] top-[12%] h-px w-32 bg-gradient-to-r from-transparent to-white" />
+    </>
+  )
+}
