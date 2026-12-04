@@ -64,3 +64,45 @@ function restore() {
     return fallback
   }
 }
+
+export function WeatherProvider({ children }) {
+  const [place, setPlaceState] = useState(restore)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [live, setLive] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [preview, setPreview] = useState(null)
+
+  useEffect(() => {
+    const ctl = new AbortController()
+    setLoading(true)
+    fetchLive(place, ctl.signal)
+      .then(setLive)
+      .catch((e) => {
+        if (e.name !== 'AbortError') setLive(demo(place))
+      })
+      .finally(() => !ctl.signal.aborted && setLoading(false))
+    return () => ctl.abort()
+  }, [place.id])
+
+  const setPlace = (next) => {
+    localStorage.setItem('wp-place', JSON.stringify(next.id.startsWith('geo-') ? next : { id: next.id }))
+    setPreview(null)
+    setPickerOpen(false)
+    setPlaceState(next)
+  }
+
+  const sky = preview ?? live?.sky ?? place.fallback.sky
+  const isDay = preview ? true : (live?.isDay ?? true)
+
+  return (
+    <WeatherCtx.Provider value={{ place, setPlace, pickerOpen, setPickerOpen, live, loading, preview, setPreview, sky, isDay }}>
+      {children}
+    </WeatherCtx.Provider>
+  )
+}
+
+export function useWeather() {
+  const c = useContext(WeatherCtx)
+  if (!c) throw new Error('useWeather must be used within WeatherProvider')
+  return c
+}
