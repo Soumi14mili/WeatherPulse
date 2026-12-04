@@ -97,3 +97,63 @@ export function Nav({ route }) {
     </motion.nav>
   )
 }
+
+export function Footer() {
+  return (
+    <footer className="relative mt-32 border-t border-line">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.5fr_1fr_1fr]">
+        <div>
+          <Logo />
+          <p className="mt-4 max-w-sm text-sm text-mist">
+            Hyperlocal weather, air and health intelligence — refreshed every 60 seconds from 40,000+ stations.
+          </p>
+        </div>
+        <div className="text-sm">
+          <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist/60">Explore</div>
+          <div className="mt-4 grid gap-2">
+            {routes.map((r) => (
+              <a key={r.id} href={href(r.id)} className="text-mist transition-colors hover:text-pulse">
+                {r.label}
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="text-sm">
+          <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist/60">Status</div>
+          <div className="mt-4 flex items-center gap-2 text-mist">
+            <span className="h-2 w-2 rounded-full bg-pulse shadow-[0_0_10px] shadow-pulse" /> All systems live
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-line py-6 text-center font-mono text-[11px] text-mist/50">
+        © 2025 WeatherPulse · Demo data
+      </div>
+    </footer>
+  )
+}
+
+export function PageShell({ children }) {
+  return (
+    <motion.main
+      initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.main>
+  )
+}
+
+export function Ambient() {
+  return (
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div className="anim-drift absolute -left-40 -top-40 h-[40rem] w-[40rem] rounded-full bg-pulse/[0.07] blur-[120px]" />
+      <div
+        className="anim-drift absolute -right-40 top-1/3 h-[36rem] w-[36rem] rounded-full bg-sky/[0.07] blur-[120px]"
+        style={{ animationDelay: '-6s' }}
+      />
+      <div className="grain absolute inset-0 opacity-60" />
+    </div>
+  )
+}
