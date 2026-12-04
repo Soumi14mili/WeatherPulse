@@ -218,3 +218,72 @@ export function SkyBackdrop({ sky, isDay }) {
     </div>
   )
 }
+
+/* ---------- foreground weather ---------- */
+
+function Rain({ count, heavy }) {
+  const drops = useMemo(
+    () => Array.from({ length: count }, (_, i) => ({ l: rand(i) * 115 - 10, d: -rand(i + 1) * 3, s: (heavy ? 0.42 : 0.65) + rand(i + 2) * 0.45, h: 50 + rand(i + 3) * 90, o: 0.25 + rand(i + 4) * 0.5 })),
+    [count, heavy],
+  )
+  return (
+    <div className="absolute inset-0 rotate-[10deg] scale-125">
+      {drops.map((r, i) => (
+        <span
+          key={i}
+          className="anim-rain absolute top-0 w-px bg-gradient-to-b from-transparent via-[#cfe3ff]/60 to-white"
+          style={{ left: `${r.l}%`, height: r.h, opacity: r.o, animationDuration: `${r.s}s`, animationDelay: `${r.d}s` }}
+        />
+      ))}
+    </div>
+  )
+}
+
+function Splashes() {
+  const s = useMemo(() => Array.from({ length: 26 }, (_, i) => ({ l: rand(i + 50) * 100, b: 2 + rand(i + 51) * 12, d: -rand(i + 52) * 1.2 })), [])
+  return (
+    <>
+      {s.map((p, i) => (
+        <span key={i} className="anim-splash absolute h-1 w-3 rounded-[50%] border-t border-white/50" style={{ left: `${p.l}%`, bottom: `${p.b}%`, animationDelay: `${p.d}s` }} />
+      ))}
+    </>
+  )
+}
+
+function Snow() {
+  const flakes = useMemo(
+    () => Array.from({ length: 120 }, (_, i) => ({ l: rand(i) * 100, d: -rand(i + 1) * 14, s: 7 + rand(i + 2) * 10, z: 2 + rand(i + 3) * 5, o: 0.5 + rand(i + 4) * 0.5, b: rand(i + 5) > 0.7 })),
+    [],
+  )
+  return (
+    <>
+      {flakes.map((f, i) => (
+        <span
+          key={i}
+          className="anim-snow absolute -top-4 rounded-full bg-white"
+          style={{ left: `${f.l}%`, width: f.z, height: f.z, opacity: f.o, filter: f.b ? 'blur(1.5px)' : undefined, animationDuration: `${f.s}s`, animationDelay: `${f.d}s` }}
+        />
+      ))}
+    </>
+  )
+}
+
+function FogBanks({ density }) {
+  return (
+    <>
+      {[0, 1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="anim-fog absolute -left-1/2 h-[28%] w-[200%] blur-2xl"
+          style={{
+            top: `${38 + i * 14}%`,
+            opacity: density,
+            background: 'linear-gradient(90deg, transparent, rgba(230,235,240,0.55) 18%, rgba(230,235,240,0.2) 42%, rgba(230,235,240,0.6) 68%, transparent)',
+            animationDuration: `${28 + i * 10}s`,
+            animationDirection: i % 2 ? 'reverse' : 'normal',
+          }}
+        />
+      ))}
+    </>
+  )
+}
