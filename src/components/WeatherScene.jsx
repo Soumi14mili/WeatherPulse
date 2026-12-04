@@ -287,3 +287,56 @@ function FogBanks({ density }) {
     </>
   )
 }
+
+export function WeatherFront({ sky, isDay, drizzle }) {
+  return (
+    <AnimatePresence>
+      <motion.div
+        key={`${sky}-${isDay}`}
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 1.4 }}
+      >
+        {sky === 'clear' && isDay && <div className="absolute inset-0 bg-[linear-gradient(200deg,rgba(255,210,140,0.18),transparent_50%)] mix-blend-screen" />}
+        {sky === 'fog' && <FogBanks density={1} />}
+        {sky === 'cloudy' && <FogBanks density={0.15} />}
+        {sky === 'rain' && (
+          <>
+            <Rain count={drizzle ? 60 : 130} />
+            {!drizzle && <Splashes />}
+            <FogBanks density={0.25} />
+          </>
+        )}
+        {sky === 'storm' && (
+          <>
+            <Rain count={190} heavy />
+            <Splashes />
+            <div className="anim-flash absolute inset-0 bg-[#dfe8ff] mix-blend-overlay" />
+          </>
+        )}
+        {sky === 'snow' && (
+          <>
+            <Snow />
+            <FogBanks density={0.3} />
+          </>
+        )}
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+
+/** Lighting grade for the landmark so it matches the sky behind it. */
+export function landmarkFilter(sky, isDay) {
+  if (!isDay) return sky === 'storm' ? 'brightness(0.32) saturate(0.6) hue-rotate(15deg)' : 'brightness(0.42) saturate(0.75) hue-rotate(12deg)'
+  return {
+    clear: 'brightness(1.06) saturate(1.15) sepia(0.08)',
+    partly: 'brightness(1) saturate(1.05)',
+    cloudy: 'brightness(0.84) saturate(0.72)',
+    fog: 'brightness(0.96) saturate(0.5) contrast(0.82)',
+    rain: 'brightness(0.62) saturate(0.7) contrast(1.05)',
+    snow: 'brightness(0.98) saturate(0.55) hue-rotate(-6deg)',
+    storm: 'brightness(0.45) saturate(0.6) contrast(1.1)',
+  }[sky]
+}
