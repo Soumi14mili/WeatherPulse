@@ -95,3 +95,58 @@ function HourlyForecastCard({ tab, setTab }) {
     </Reveal>
   )
 }
+
+function TenDayCard({ selected, setSelected }) {
+  const minT = Math.min(...daily.map((d) => d.low))
+  const maxT = Math.max(...daily.map((d) => d.high))
+
+  return (
+    <Reveal>
+      <Card className="!p-3 md:!p-4">
+        <div className="px-4 pb-2 pt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-mist">10-day outlook</div>
+        {daily.map((d, i) => {
+          const left = ((d.low - minT) / (maxT - minT)) * 100
+          const width = ((d.high - d.low) / (maxT - minT)) * 100
+          return (
+            <motion.button
+              key={d.date}
+              onClick={() => setSelected(i)}
+              initial={{ opacity: 0, x: -16 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+              className={`grid w-full grid-cols-[4.5rem_2rem_1fr_auto] items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-colors md:grid-cols-[5rem_2rem_10rem_1fr_auto] ${
+                selected === i ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
+              }`}
+            >
+              <div>
+                <div className="text-sm font-semibold">{d.day}</div>
+                <div className="font-mono text-[10px] text-mist">{d.date}</div>
+              </div>
+              <WeatherIcon icon={d.icon} />
+              <div className="hidden text-sm text-mist md:block">{d.summary}</div>
+              <div className="flex items-center gap-3">
+                <span className="w-7 text-right font-mono text-xs text-mist">{d.low}°</span>
+                <div className="relative h-1.5 flex-1 rounded-full bg-white/5">
+                  <motion.div
+                    className="absolute h-full rounded-full bg-gradient-to-r from-sky via-pulse to-ember"
+                    style={{ left: `${left}%` }}
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${width}%` }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1, delay: 0.2 + i * 0.05 }}
+                  />
+                </div>
+                <span className="w-7 font-mono text-xs">{d.high}°</span>
+              </div>
+              <div className={`flex w-12 items-center justify-end gap-1 font-mono text-xs ${d.rain > 50 ? 'text-sky' : 'text-mist/60'}`}>
+                <Umbrella className="h-3 w-3" />
+                {d.rain}%
+              </div>
+            </motion.button>
+          )
+        })}
+      </Card>
+    </Reveal>
+  )
+}
