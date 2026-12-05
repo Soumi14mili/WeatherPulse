@@ -91,6 +91,18 @@ export function Nav({ route }) {
                 {r.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                setPickerOpen(true)
+              }}
+              className="mt-1 flex items-center gap-2 border-t border-line px-4 py-3 text-left text-sm text-frost"
+            >
+              <MapPin className="h-4 w-4 text-pulse" />
+              <span>{place.name}</span>
+              <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-mist">Change</span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
