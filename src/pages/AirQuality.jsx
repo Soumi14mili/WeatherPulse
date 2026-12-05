@@ -128,3 +128,103 @@ function AqiHistoryCard() {
     </Reveal>
   )
 }
+
+function NearbyStationsList() {
+  return (
+    <Reveal delay={0.08}>
+      <Card className="h-full">
+        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">Nearby stations</div>
+        <div className="mt-4 grid gap-1">
+          {stations.map((s, i) => {
+            const l = aqiLevel(s.aqi)
+            return (
+              <motion.div
+                key={s.name}
+                initial={{ opacity: 0, x: 16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.07 }}
+                className="flex items-center justify-between rounded-2xl px-3 py-3 hover:bg-white/[0.03]"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="anim-ping-ring absolute inset-0 rounded-full" style={{ background: l.color }} />
+                    <span className="relative h-2.5 w-2.5 rounded-full" style={{ background: l.color }} />
+                  </span>
+                  <span className="text-sm">{s.name}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-mist">{l.label}</span>
+                  <span className="w-8 text-right font-mono text-sm" style={{ color: l.color }}>
+                    {s.aqi}
+                  </span>
+                </div>
+              </motion.div>
+            )
+          })}
+        </div>
+      </Card>
+    </Reveal>
+  )
+}
+
+function AirAdviceGrid() {
+  const advice = [
+    { icon: Bike, t: 'Outdoor exercise', d: 'Ideal conditions. Go for that long run or ride.', c: 'text-pulse' },
+    { icon: House, t: 'Ventilation', d: 'Open windows — outdoor air is cleaner than indoor.', c: 'text-sky' },
+    { icon: Baby, t: 'Sensitive groups', d: 'No precautions needed. Monitor near Oakland Port.', c: 'text-ember' },
+  ]
+  return (
+    <div className="mt-6 grid gap-4 md:grid-cols-3">
+      {advice.map((r, i) => (
+        <Reveal key={r.t} delay={i * 0.08}>
+          <Card className="flex h-full gap-4">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/[0.04]">
+              <r.icon className={`h-5 w-5 ${r.c}`} />
+            </div>
+            <div>
+              <div className="font-semibold">{r.t}</div>
+              <p className="mt-1 text-sm text-mist">{r.d}</p>
+            </div>
+          </Card>
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+export default function AirQuality() {
+  const lvl = aqiLevel(current.aqi)
+  return (
+    <div className="mx-auto max-w-7xl px-6">
+      <PageHeader eyebrow="Air quality · live sensors" title="Breathe easy —" accent="the air is clean." sub={lvl.note + ' A light ocean breeze is keeping particulates low across most of the city.'} />
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+        <Reveal>
+          <Card className="relative h-full overflow-hidden">
+            <div className="anim-drift absolute -left-20 -top-20 h-64 w-64 rounded-full blur-3xl" style={{ background: `${lvl.color}22` }} />
+            <Gauge value={current.aqi} />
+            <div className="mt-4 flex gap-1">
+              {scale.map((s) => (
+                <div key={s.l} className="flex-1">
+                  <div className="h-1 rounded-full" style={{ background: s.c, opacity: s.l === 'Good' ? 1 : 0.35 }} />
+                  <div className="mt-2 text-[10px] text-mist">{s.l}</div>
+                  <div className="font-mono text-[10px] text-mist/50">{s.r}</div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </Reveal>
+
+        <PollutantCardsGrid />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <AqiHistoryCard />
+        <NearbyStationsList />
+      </div>
+
+      <AirAdviceGrid />
+    </div>
+  )
+}
