@@ -73,3 +73,58 @@ const scale = [
   { r: '151–200', l: 'Unhealthy', c: '#fb7185' },
   { r: '201+', l: 'Hazardous', c: '#a78bfa' },
 ]
+
+function PollutantCardsGrid() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {pollutants.map((p, i) => (
+        <Reveal key={p.key} delay={i * 0.06}>
+          <motion.div whileHover={{ y: -4 }} className="glass h-full rounded-3xl p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="font-display text-3xl">{p.key}</span>
+              <span className="font-mono text-[10px] text-mist">{Math.round((p.value / p.limit) * 100)}% of limit</span>
+            </div>
+            <div className="mt-1 text-xs text-mist">{p.name}</div>
+            <div className="mt-6 text-2xl font-semibold">
+              <Counter to={p.value} decimals={p.value < 10 ? 1 : 0} />
+              <span className="ml-1 text-xs font-normal text-mist">{p.unit}</span>
+            </div>
+            <div className="mt-3">
+              <Bar pct={(p.value / p.limit) * 100} color={p.color} delay={i * 0.06} />
+            </div>
+          </motion.div>
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+function AqiHistoryCard() {
+  return (
+    <Reveal>
+      <Card className="h-full">
+        <div className="flex items-end justify-between">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">Last 24 hours</div>
+            <div className="mt-1 font-display text-3xl">Evening rush bump at 6pm</div>
+          </div>
+          <Wind className="h-5 w-5 text-pulse" />
+        </div>
+        <div className="mt-6 h-60">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={aqiTrend}>
+              <XAxis dataKey="label" {...axisProps} interval={3} />
+              <YAxis {...axisProps} width={30} />
+              <Tooltip {...tooltipStyle} cursor={{ fill: 'rgba(94,234,212,0.05)' }} />
+              <RBar dataKey="aqi" radius={[5, 5, 5, 5]} animationDuration={1400}>
+                {aqiTrend.map((d) => (
+                  <Cell key={d.label} fill={aqiLevel(d.aqi).color} fillOpacity={0.85} />
+                ))}
+              </RBar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+    </Reveal>
+  )
+}
