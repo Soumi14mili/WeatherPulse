@@ -141,3 +141,106 @@ function PollenCard() {
     </Reveal>
   )
 }
+
+const uv = Array.from({ length: 15 }, (_, i) => {
+  const h = 6 + i
+  return { h: `${h}:00`, uv: Math.max(0, Math.round(6 * Math.sin(((h - 6) / 13) * Math.PI) * 10) / 10) }
+})
+
+const activities = [
+  { icon: Footprints, name: 'Running', score: 9, when: 'Best 7–10am' },
+  { icon: Bike, name: 'Cycling', score: 8, when: 'Best 10am–1pm' },
+  { icon: Sun, name: 'Sunbathing', score: 5, when: 'SPF 30 after 11am' },
+  { icon: Flower2, name: 'Gardening', score: 6, when: 'High tree pollen' },
+]
+
+function UvIndexCard() {
+  return (
+    <Reveal delay={0.08}>
+      <Card className="h-full">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">UV index today</div>
+            <div className="mt-1 font-display text-3xl">Peaks at 6 around 1pm</div>
+          </div>
+          <motion.div animate={{ rotate: 360 }} transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}>
+            <Sun className="h-6 w-6 text-ember" />
+          </motion.div>
+        </div>
+        <div className="mt-6 h-56">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={uv}>
+              <defs>
+                <linearGradient id="uvGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#fb7185" stopOpacity={0.6} />
+                  <stop offset="60%" stopColor="#fbbf24" stopOpacity={0.2} />
+                  <stop offset="100%" stopColor="#fbbf24" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="h" {...axisProps} interval={2} />
+              <Tooltip {...tooltipStyle} />
+              <Area dataKey="uv" type="monotone" stroke="#fbbf24" strokeWidth={2.5} fill="url(#uvGrad)" animationDuration={1600} name="UV" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+    </Reveal>
+  )
+}
+
+function ActivityForecastSection() {
+  return (
+    <>
+      <Reveal>
+        <h3 className="mt-16 font-display text-4xl">Activity forecast</h3>
+      </Reveal>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {activities.map((a, i) => (
+          <Reveal key={a.name} delay={i * 0.06}>
+            <Card className="group h-full">
+              <a.icon className="h-6 w-6 text-pulse transition-transform group-hover:scale-110" />
+              <div className="mt-6 flex items-end justify-between">
+                <div>
+                  <div className="font-semibold">{a.name}</div>
+                  <div className="text-xs text-mist">{a.when}</div>
+                </div>
+                <div className="font-display text-4xl">
+                  {a.score}
+                  <span className="text-base text-mist">/10</span>
+                </div>
+              </div>
+              <div className="mt-4 flex gap-1">
+                {Array.from({ length: 10 }).map((_, j) => (
+                  <motion.span
+                    key={j}
+                    className="h-1.5 flex-1 rounded-full"
+                    style={{ background: j < a.score ? '#5eead4' : 'rgba(148,163,184,0.12)' }}
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 + j * 0.04 }}
+                  />
+                ))}
+              </div>
+            </Card>
+          </Reveal>
+        ))}
+      </div>
+    </>
+  )
+}
+
+export default function Health() {
+  return (
+    <div className="mx-auto max-w-7xl px-6">
+      <PageHeader eyebrow="Health · weather-triggered" title="How today’s weather" accent="meets your body." sub="Personal health indices derived from pressure, humidity, pollen, UV and air quality — updated hourly." />
+      <WellnessScoreBanner />
+      <RiskIndicesGrid />
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <PollenCard />
+        <UvIndexCard />
+      </div>
+      <ActivityForecastSection />
+    </div>
+  )
+}
