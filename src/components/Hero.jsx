@@ -212,3 +212,107 @@ function HeroLiveCard({ place, live, loading, sky, isDay, preview, setPreview, s
     </motion.div>
   )
 }
+
+export function Hero() {
+  const { place, setPlace, setPickerOpen, live, loading, preview, setPreview, sky, isDay } = useWeather()
+  const featured = [place, ...featuredIds.filter((id) => id !== place.id).map((id) => places.find((p) => p.id === id))].slice(0, 6)
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '25%'])
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12])
+  const skyY = useTransform(scrollYProgress, [0, 1], ['0%', '10%'])
+  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0])
+
+  const meta = skyMeta[sky]
+
+  return (
+    <section ref={ref} className="relative min-h-[100svh] overflow-hidden">
+      <HeroSceneLayers
+        place={place}
+        sky={sky}
+        isDay={isDay}
+        preview={preview}
+        drizzle={live?.drizzle}
+        skyY={skyY}
+        imgY={imgY}
+        imgScale={imgScale}
+      />
+
+      <motion.div style={{ opacity: fade }} className="relative mx-auto grid min-h-[100svh] max-w-7xl items-end gap-10 px-6 pb-14 pt-32 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <Eyebrow>
+              {live?.source === 'live' ? 'Live' : 'Demo'} · {place.name} · {meta.label}
+            </Eyebrow>
+          </motion.div>
+          <h1 className="mt-6 font-display text-[clamp(3.5rem,9vw,8.5rem)] leading-[0.88] tracking-tight">
+            {['Feel', 'the', 'sky’s'].map((w, i) => (
+              <motion.span
+                key={w}
+                className="mr-[0.22em] inline-block"
+                initial={{ opacity: 0, y: 60, rotate: 4 }}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                transition={{ delay: 0.3 + i * 0.1, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {w}
+              </motion.span>
+            ))}
+            <br />
+            <motion.em
+              className="text-gradient inline-block pr-2"
+              initial={{ opacity: 0, y: 60 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.65, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            >
+              every pulse.
+            </motion.em>
+          </h1>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={`${place.id}-${sky}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.4 }}
+              className="mt-6 max-w-lg text-lg text-frost/80"
+            >
+              {meta.tagline} over the {place.landmark}
+              {place.borrowedFrom ? `, ${place.borrowedFrom}` : ''}. Forecasts, air quality and health insights for {place.name}, fused into one living dashboard.
+            </motion.p>
+          </AnimatePresence>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.05 }} className="mt-8 flex flex-wrap gap-3">
+            <a
+              href={href('forecast')}
+              className="group inline-flex items-center gap-2 rounded-full bg-pulse px-6 py-3 text-sm font-semibold text-ink shadow-[0_0_40px] shadow-pulse/40 transition-transform hover:scale-[1.03]"
+            >
+              See the forecast <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
+            <a href={href('air')} className="glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium hover:bg-white/10">
+              Check air quality
+            </a>
+          </motion.div>
+
+          <HeroLocationBar
+            place={place}
+            featured={featured}
+            sky={sky}
+            isDay={isDay}
+            setPlace={setPlace}
+            setPickerOpen={setPickerOpen}
+          />
+        </div>
+
+        <HeroLiveCard
+          place={place}
+          live={live}
+          loading={loading}
+          sky={sky}
+          isDay={isDay}
+          preview={preview}
+          setPreview={setPreview}
+          setPickerOpen={setPickerOpen}
+        />
+      </motion.div>
+    </section>
+  )
+}
