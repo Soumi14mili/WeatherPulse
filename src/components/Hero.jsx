@@ -96,3 +96,119 @@ function HeroLocationBar({ place, featured, sky, isDay, setPlace, setPickerOpen 
     </motion.div>
   )
 }
+
+function HeroLiveCard({ place, live, loading, sky, isDay, preview, setPreview, setPickerOpen }) {
+  const { I: Icon, c: iconColor } = skyIcon(sky, isDay)
+  const meta = skyMeta[sky]
+  const aqi = live?.aqi ?? null
+  const lvl = aqiLevel(aqi ?? 0)
+  const stroke = isDay ? (sky === 'clear' || sky === 'partly' ? '#fbbf24' : '#5eead4') : '#a5b4fc'
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.7, duration: 1, ease: [0.22, 1, 0.36, 1] }}>
+      <Card className="bg-ink/45 !p-7">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="flex items-center gap-1.5 text-sm text-mist">
+              <MapPin className="h-3.5 w-3.5 text-pulse" /> {place.landmark}
+              {place.borrowedFrom && <span className="text-mist/60">· near {place.borrowedFrom}</span>}
+            </div>
+            <button onClick={() => setPickerOpen(true)} className="group mt-1 text-left text-lg font-semibold">
+              <span className="underline decoration-line decoration-dashed underline-offset-4 group-hover:decoration-pulse">{place.name}</span>{' '}
+              <span className="font-normal text-mist">· {place.region}</span>
+            </button>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${sky}-${isDay}`}
+              initial={{ opacity: 0, scale: 0.6, rotate: -20 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              exit={{ opacity: 0, scale: 0.6 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+            >
+              <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}>
+                <Icon className="h-12 w-12" strokeWidth={1.4} style={{ color: iconColor, filter: `drop-shadow(0 0 16px ${iconColor}88)` }} />
+              </motion.div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-4 flex items-end gap-3">
+          <span className="font-display text-8xl leading-none">
+            {live ? <Counter to={live.temp} /> : '--'}°
+          </span>
+          <div className="pb-3 text-sm text-mist">
+            <div className="flex items-center gap-1.5 text-frost">
+              {meta.label}
+              {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-mist" />}
+            </div>
+            {live ? `H ${live.high}° · L ${live.low}° · Feels ${live.feels}°` : 'Loading…'}
+          </div>
+        </div>
+
+        <div className="-mx-2 mt-4 h-16">
+          {live && (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={live.hourly} key={place.id}>
+                <defs>
+                  <linearGradient id="heroArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={stroke} stopOpacity={0.5} />
+                    <stop offset="100%" stopColor={stroke} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <Area dataKey="temp" type="monotone" stroke={stroke} strokeWidth={2} fill="url(#heroArea)" animationDuration={1600} />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        <div className="mt-4 grid grid-cols-4 gap-2 border-t border-line pt-4 text-center">
+          {[
+            { i: Droplets, v: live ? `${live.humidity}%` : '--', l: 'Humidity' },
+            { i: Wind, v: live ? `${live.wind}` : '--', l: 'km/h' },
+            { i: Gauge, v: live ? `${live.uv}` : '--', l: 'UV' },
+            { i: Leaf, v: aqi != null ? `${aqi}` : '--', l: 'AQI', c: aqi != null ? lvl.color : undefined },
+          ].map(({ i: I, v, l, c }) => (
+            <div key={l}>
+              <I className="mx-auto h-4 w-4 text-mist" style={c ? { color: c } : undefined} />
+              <div className="mt-1.5 font-mono text-sm">{v}</div>
+              <div className="text-[10px] uppercase tracking-wider text-mist/70">{l}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Condition preview */}
+        <div className="mt-5 border-t border-line pt-4">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">Sky animation</span>
+            <button
+              onClick={() => setPreview(null)}
+              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                preview ? 'text-mist hover:text-frost' : 'bg-pulse/15 text-pulse'
+              }`}
+            >
+              <Radio className="h-3 w-3" /> Live
+            </button>
+          </div>
+          <div className="mt-3 grid grid-cols-7 gap-1">
+            {skies.map((s) => {
+              const { I } = skyIcon(s, true)
+              const active = preview === s
+              return (
+                <button
+                  key={s}
+                  title={skyMeta[s].label}
+                  aria-label={`Preview ${skyMeta[s].label}`}
+                  onClick={() => setPreview(s)}
+                  className={`grid h-9 place-items-center rounded-xl transition-colors ${active ? 'bg-frost text-ink' : 'bg-white/[0.04] text-mist hover:bg-white/10 hover:text-frost'}`}
+                >
+                  <I className="h-4 w-4" />
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </Card>
+    </motion.div>
+  )
+}
