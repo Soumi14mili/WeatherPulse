@@ -69,3 +69,75 @@ function WellnessScoreBanner() {
     </Reveal>
   )
 }
+
+const risks = [
+  { icon: Brain, name: 'Migraine', v: 6.5, level: 'Elevated', note: 'Pressure drop of 8 hPa expected Thursday.', c: '#fbbf24' },
+  { icon: Wind, name: 'Asthma', v: 2.4, level: 'Low', note: 'Clean air and low ozone today.', c: '#5eead4' },
+  { icon: Waves, name: 'Arthritis', v: 5.1, level: 'Moderate', note: 'Cool, damp nights may cause stiffness.', c: '#fb923c' },
+  { icon: Thermometer, name: 'Heat stress', v: 1.2, level: 'Minimal', note: 'Mild temperatures all week.', c: '#7cc4ff' },
+]
+
+const pollen = [
+  { name: 'Tree', v: 72, c: '#5eead4', note: 'Oak, cypress' },
+  { name: 'Grass', v: 38, c: '#fbbf24', note: 'Ryegrass' },
+  { name: 'Weed', v: 14, c: '#a78bfa', note: 'Ragweed' },
+  { name: 'Mold', v: 46, c: '#7cc4ff', note: 'Alternaria' },
+]
+
+function RiskIndicesGrid() {
+  return (
+    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {risks.map((r, i) => (
+        <Reveal key={r.name} delay={i * 0.07}>
+          <motion.div whileHover={{ y: -4 }} className="glass h-full rounded-3xl p-6">
+            <div className="flex items-start justify-between">
+              <div className="grid h-10 w-10 place-items-center rounded-2xl bg-white/[0.04]">
+                <r.icon className="h-5 w-5" style={{ color: r.c }} />
+              </div>
+              <div className="relative">
+                <Ring value={r.v} color={r.c} size={64} />
+                <div className="absolute inset-0 grid place-items-center font-mono text-sm">{r.v}</div>
+              </div>
+            </div>
+            <div className="mt-6 font-display text-2xl">{r.name}</div>
+            <div className="text-xs font-semibold" style={{ color: r.c }}>
+              {r.level}
+            </div>
+            <p className="mt-2 text-sm text-mist">{r.note}</p>
+          </motion.div>
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+function PollenCard() {
+  return (
+    <Reveal>
+      <Card className="h-full">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">Pollen count</div>
+            <div className="mt-1 font-display text-3xl">Tree pollen running high</div>
+          </div>
+          <Flower2 className="h-6 w-6 text-pulse" />
+        </div>
+        <div className="mt-8 grid gap-6">
+          {pollen.map((p, i) => (
+            <div key={p.name}>
+              <div className="mb-2 flex justify-between text-sm">
+                <span>
+                  {p.name} <span className="text-mist">· {p.note}</span>
+                </span>
+                <span className="font-mono" style={{ color: p.c }}>
+                  {p.v}
+                </span>
+              </div>
+              <Bar pct={p.v} color={p.c} delay={i * 0.1} />
+            </div>
+          ))}
+        </div>
+      </Card>
+    </Reveal>
+  )
+}
