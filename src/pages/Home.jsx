@@ -76,3 +76,59 @@ function FeaturesSection() {
     </section>
   )
 }
+
+function StatsSection() {
+  return (
+    <section className="mx-auto max-w-7xl px-6 pt-28">
+      <Card className="relative overflow-hidden !p-10 md:!p-14">
+        <div className="anim-drift absolute -right-20 -top-20 h-80 w-80 rounded-full bg-pulse/10 blur-3xl" />
+        <div className="relative grid gap-10 md:grid-cols-4">
+          {[
+            { v: 40, s: 'k+', l: 'Weather stations' },
+            { v: 98.2, s: '%', l: 'Next-hour accuracy', d: 1 },
+            { v: 60, s: 's', l: 'Refresh interval' },
+            { v: 2.4, s: 'M', l: 'Daily active users', d: 1 },
+          ].map((s) => (
+            <div key={s.l}>
+              <div className="font-display text-6xl">
+                <Counter to={s.v} decimals={s.d} />
+                <span className="text-pulse">{s.s}</span>
+              </div>
+              <div className="mt-2 text-sm text-mist">{s.l}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </section>
+  )
+}
+
+function CtaSection() {
+  return (
+    <section className="mx-auto max-w-7xl px-6 pt-28 text-center">
+      <Reveal>
+        <h2 className="mx-auto max-w-3xl font-display text-5xl leading-none md:text-7xl">
+          Stop guessing. <em className="text-gradient">Start sensing.</em>
+        </h2>
+        <a
+          href={href('analytics')}
+          className="mt-10 inline-flex items-center gap-2 rounded-full bg-frost px-7 py-3.5 text-sm font-semibold text-ink transition-transform hover:scale-[1.03]"
+        >
+          Open your climate dashboard <ArrowRight className="h-4 w-4" />
+        </a>
+      </Reveal>
+    </section>
+  )
+}
+
+export default function Home() {
+  return (
+    <>
+      <Hero />
+      <MarqueeStrip />
+      <FeaturesSection />
+      <StatsSection />
+      <CtaSection />
+    </>
+  )
+}
