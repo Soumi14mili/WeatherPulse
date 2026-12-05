@@ -90,3 +90,107 @@ function MonthlyClimateCard({ range, setRange, data }) {
     </Reveal>
   )
 }
+
+function HeatmapCard({ days }) {
+  return (
+    <Reveal>
+      <Card className="h-full overflow-hidden">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">Daily temperature · 52 weeks</div>
+            <div className="mt-1 font-display text-3xl">The shape of a year</div>
+          </div>
+          <ThermometerSun className="h-5 w-5 text-ember" />
+        </div>
+        <div className="mt-6 overflow-x-auto pb-2">
+          <div className="grid w-max grid-flow-col grid-rows-7 gap-[3px]">
+            {days.map((t, i) => (
+              <motion.div
+                key={i}
+                title={`${t}°C`}
+                className="h-3 w-3 rounded-[3px]"
+                style={{ background: heatColor(t) }}
+                initial={{ opacity: 0, scale: 0.3 }}
+                whileInView={{ opacity: 0.9, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: Math.floor(i / 7) * 0.015, duration: 0.3 }}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="mt-4 flex items-center gap-2 font-mono text-[10px] text-mist">
+          6°
+          {['#1e3a5f', '#7cc4ff', '#5eead4', '#fbbf24', '#fb7185'].map((c) => (
+            <span key={c} className="h-2.5 w-5 rounded-sm" style={{ background: c }} />
+          ))}
+          26°+
+        </div>
+      </Card>
+    </Reveal>
+  )
+}
+
+function YearInNumbersCard() {
+  const rows = [
+    { l: 'Sunny days', v: 214, max: 365, c: '#fbbf24' },
+    { l: 'Rainy days', v: 63, max: 365, c: '#7cc4ff' },
+    { l: 'Foggy mornings', v: 88, max: 365, c: '#94a3b8' },
+    { l: 'Good-air days', v: 301, max: 365, c: '#5eead4' },
+    { l: 'Storm alerts', v: 7, max: 365, c: '#a78bfa' },
+  ]
+  return (
+    <Reveal delay={0.08}>
+      <Card className="h-full">
+        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">Year in numbers</div>
+        <div className="mt-6 grid gap-5">
+          {rows.map((s, i) => (
+            <div key={s.l} className="flex items-center gap-4">
+              <div className="w-28 text-sm text-mist">{s.l}</div>
+              <div className="h-6 flex-1 overflow-hidden rounded-lg bg-white/[0.03]">
+                <motion.div
+                  className="h-full rounded-lg"
+                  style={{ background: `linear-gradient(90deg, ${s.c}33, ${s.c})` }}
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${Math.max(3, (s.v / s.max) * 100)}%` }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.2, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
+              <div className="w-10 text-right font-mono text-sm">
+                <Counter to={s.v} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </Reveal>
+  )
+}
+
+export default function Analytics() {
+  const [range, setRange] = useState('2025')
+  const data = useMemo(
+    () => monthly.map((m) => ({ ...m, avg: range === '2025' ? m.avg : Math.round((m.avg - 0.6 + Math.sin(m.rain) * 0.4) * 10) / 10 })),
+    [range],
+  )
+  const days = useMemo(
+    () =>
+      Array.from({ length: 52 * 7 }, (_, i) => {
+        const t = 15 + 6 * Math.sin(((i - 90) / 365) * Math.PI * 2) + Math.sin(i * 12.9898) * 3
+        return Math.round(t * 10) / 10
+      }),
+    [],
+  )
+
+  return (
+    <div className="mx-auto max-w-7xl px-6">
+      <PageHeader eyebrow="Analytics · climate intelligence" title="A year of weather," accent="read like a story." sub="Your local climate compared against three decades of history. Every month this year ran warmer than average." />
+      <ClimateKpisRow />
+      <MonthlyClimateCard range={range} setRange={setRange} data={data} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.8fr_1fr]">
+        <HeatmapCard days={days} />
+        <YearInNumbersCard />
+      </div>
+    </div>
+  )
+}
