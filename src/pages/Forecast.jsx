@@ -150,3 +150,113 @@ function TenDayCard({ selected, setSelected }) {
     </Reveal>
   )
 }
+
+function DaylightCard() {
+  return (
+    <Reveal>
+      <Card>
+        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">Daylight</div>
+        <svg viewBox="0 0 300 130" className="mt-4 w-full overflow-visible">
+          <path d="M10 120 Q150 -40 290 120" fill="none" stroke="rgba(148,163,184,0.2)" strokeDasharray="3 5" />
+          <motion.path
+            d="M10 120 Q150 -40 290 120"
+            fill="none"
+            stroke="url(#sunGrad)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            initial={{ pathLength: 0 }}
+            whileInView={{ pathLength: 0.62 }}
+            viewport={{ once: true }}
+            transition={{ duration: 2, ease: 'easeOut' }}
+          />
+          <defs>
+            <linearGradient id="sunGrad">
+              <stop offset="0%" stopColor="#fb7185" />
+              <stop offset="100%" stopColor="#fbbf24" />
+            </linearGradient>
+          </defs>
+          <motion.circle
+            cx="192"
+            cy="34"
+            r="9"
+            fill="#fbbf24"
+            initial={{ opacity: 0, scale: 0 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 1.8 }}
+            style={{ filter: 'drop-shadow(0 0 12px #fbbf24)' }}
+          />
+          <line x1="0" y1="120" x2="300" y2="120" stroke="rgba(148,163,184,0.15)" />
+        </svg>
+        <div className="mt-3 flex justify-between text-sm">
+          <div className="flex items-center gap-2">
+            <Sunrise className="h-4 w-4 text-coral" />
+            <span className="font-mono">{current.sunrise}</span>
+          </div>
+          <span className="text-mist">10h 14m of light</span>
+          <div className="flex items-center gap-2">
+            <span className="font-mono">{current.sunset}</span>
+            <Sunset className="h-4 w-4 text-ember" />
+          </div>
+        </div>
+      </Card>
+    </Reveal>
+  )
+}
+
+function ForecastDetailsGrid() {
+  const metrics = [
+    { icon: Thermometer, label: 'Feels like', v: current.feels, u: '°', pct: 55, c: 'var(--color-ember)' },
+    { icon: Droplets, label: 'Humidity', v: current.humidity, u: '%', pct: current.humidity, c: 'var(--color-sky)' },
+    { icon: Wind, label: `Wind ${current.windDir}`, v: current.wind, u: 'km/h', pct: 35, c: 'var(--color-pulse)' },
+    { icon: Gauge, label: 'Pressure', v: current.pressure, u: 'hPa', pct: 62, c: 'var(--color-violet)' },
+    { icon: Eye, label: 'Visibility', v: current.visibility, u: 'km', pct: 80, c: 'var(--color-frost)' },
+    { icon: Umbrella, label: 'Rain chance', v: current.rainChance, u: '%', pct: current.rainChance, c: 'var(--color-sky)' },
+  ]
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      {metrics.map((s, i) => (
+        <Reveal key={s.label} delay={i * 0.05}>
+          <Card className="!p-5">
+            <div className="flex items-center gap-2 text-xs text-mist">
+              <s.icon className="h-3.5 w-3.5" /> {s.label}
+            </div>
+            <div className="mt-3 text-2xl font-semibold">
+              <Counter to={s.v} />
+              <span className="ml-1 text-sm font-normal text-mist">{s.u}</span>
+            </div>
+            <div className="mt-3">
+              <Bar pct={s.pct} color={s.c} delay={i * 0.05} />
+            </div>
+          </Card>
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+export default function Forecast() {
+  const [tab, setTab] = useState('temp')
+  const [selected, setSelected] = useState(0)
+
+  return (
+    <div className="mx-auto max-w-7xl px-6">
+      <PageHeader
+        eyebrow="Forecast · next 10 days"
+        title="The week ahead,"
+        accent="hour by hour."
+        sub="A calm start gives way to a Friday storm front. Pack an umbrella by Thursday evening."
+      />
+
+      <HourlyForecastCard tab={tab} setTab={setTab} />
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <TenDayCard selected={selected} setSelected={setSelected} />
+        <div className="grid gap-6">
+          <DaylightCard />
+          <ForecastDetailsGrid />
+        </div>
+      </div>
+    </div>
+  )
+}
