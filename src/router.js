@@ -1,28 +1,13 @@
 import { useEffect, useState } from 'react'
+import { href, parseRoute, routes } from './utils/routeParser'
 
-export const routes = [
-  { id: 'home', label: 'Overview' },
-  { id: 'forecast', label: 'Forecast' },
-  { id: 'air', label: 'Air Quality' },
-  { id: 'health', label: 'Health' },
-  { id: 'analytics', label: 'Analytics' },
-]
-
-function parse() {
-  const rawHash = window.location.hash.replace(/^#\/?/, '')
-  const normalized = rawHash === 'air-quality' ? 'air' : rawHash
-  if (routes.some((r) => r.id === normalized)) return normalized
-
-  const path = window.location.pathname.replace(/^\/+|\/+$/g, '')
-  const pathNormalized = path === 'air-quality' ? 'air' : path
-  return routes.some((r) => r.id === pathNormalized) ? pathNormalized : 'home'
-}
+export { href, routes }
 
 export function useRoute() {
-  const [route, setRoute] = useState(parse)
+  const [route, setRoute] = useState(() => parseRoute(window.location.hash, window.location.pathname))
   useEffect(() => {
     const on = () => {
-      setRoute(parse())
+      setRoute(parseRoute(window.location.hash, window.location.pathname))
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
     window.addEventListener('hashchange', on)
@@ -34,5 +19,3 @@ export function useRoute() {
   }, [])
   return route
 }
-
-export const href = (r) => `#/${r === 'home' ? '' : r}`
