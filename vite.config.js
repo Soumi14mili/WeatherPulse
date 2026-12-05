@@ -1,7 +1,8 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
-import { VitePWA } from 'vite-plugin-pwa';
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
+import path from 'node:path'
 
 export default defineConfig({
   plugins: [
@@ -13,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'WeatherPulse',
         short_name: 'WeatherPulse',
-        description: 'Smart Weather & Health Dashboard',
+        description: 'Feel the sky’s every pulse — hyperlocal weather, air quality, and health dashboard.',
         theme_color: '#060a13',
         background_color: '#060a13',
         icons: [
@@ -26,14 +27,18 @@ export default defineConfig({
       },
     }),
   ],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
   build: {
     rollupOptions: {
       output: {
         manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-react': ['react', 'react-dom'],
           'vendor-motion': ['framer-motion'],
           'vendor-charts': ['recharts'],
-          'vendor-map': ['leaflet', 'react-leaflet'],
         },
       },
     },
@@ -42,4 +47,4 @@ export default defineConfig({
     port: 3000,
     open: true,
   },
-});
+})
