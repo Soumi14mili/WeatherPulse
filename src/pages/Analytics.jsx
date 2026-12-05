@@ -40,3 +40,53 @@ function ClimateKpisRow() {
     </div>
   )
 }
+
+function MonthlyClimateCard({ range, setRange, data }) {
+  return (
+    <Reveal>
+      <Card className="mt-6 md:!p-8">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-mist">Monthly temperature & rainfall</div>
+            <div className="mt-1 font-display text-3xl">Consistently above the historical line</div>
+          </div>
+          <div className="flex items-center gap-5">
+            <div className="flex gap-4 text-xs text-mist">
+              <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-ember" />Avg temp</span>
+              <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 border-t border-dashed border-mist" />30-yr</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-sky/60" />Rain</span>
+            </div>
+            <div className="flex gap-1 rounded-full bg-white/[0.03] p-1 ring-1 ring-line">
+              {['2025', '2024'].map((r) => (
+                <button key={r} onClick={() => setRange(r)} className={`relative rounded-full px-3 py-1 font-mono text-xs ${range === r ? 'text-ink' : 'text-mist'}`}>
+                  {range === r && <motion.span layoutId="an-tab" className="absolute inset-0 rounded-full bg-frost" />}
+                  <span className="relative">{r}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="mt-8 h-80">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={data}>
+              <defs>
+                <linearGradient id="anArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="#fbbf24" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} stroke="rgba(148,163,184,0.08)" />
+              <XAxis dataKey="m" {...axisProps} />
+              <YAxis yAxisId="t" {...axisProps} width={36} unit="°" domain={[8, 22]} />
+              <YAxis yAxisId="r" orientation="right" {...axisProps} width={40} unit="mm" />
+              <Tooltip {...tooltipStyle} />
+              <RBar yAxisId="r" dataKey="rain" name="Rain mm" fill="#7cc4ff" fillOpacity={0.35} radius={[6, 6, 0, 0]} barSize={22} animationDuration={1200} />
+              <Line yAxisId="t" dataKey="hist" name="30-yr avg" stroke="#94a3b8" strokeDasharray="5 5" dot={false} strokeWidth={1.5} />
+              <Area yAxisId="t" dataKey="avg" name="Avg °C" type="monotone" stroke="#fbbf24" strokeWidth={2.5} fill="url(#anArea)" dot={{ r: 3, fill: '#fbbf24', strokeWidth: 0 }} animationDuration={1500} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+    </Reveal>
+  )
+}
