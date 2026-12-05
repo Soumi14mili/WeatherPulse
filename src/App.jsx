@@ -1,5 +1,6 @@
 import { AnimatePresence } from 'framer-motion'
 import { Ambient, Footer, Nav, PageShell } from './components/Layout'
+import ErrorBoundary from './components/ErrorBoundary'
 import { useRoute } from './router'
 import Home from './pages/Home'
 import Forecast from './pages/Forecast'
@@ -19,11 +20,13 @@ export default function App() {
       <div className="relative min-h-screen overflow-x-clip">
         <Ambient />
         <Nav route={route} />
-        <AnimatePresence mode="wait">
-          <PageShell key={route}>
-            <Page />
-          </PageShell>
-        </AnimatePresence>
+        <ErrorBoundary>
+          <AnimatePresence mode="wait">
+            <PageShell key={route}>
+              <Page />
+            </PageShell>
+          </AnimatePresence>
+        </ErrorBoundary>
         <Footer />
         <LocationPicker />
       </div>
